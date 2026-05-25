@@ -113,6 +113,42 @@ Identify matters the *piece itself* sets up and then drops. This is distinct fro
      - If the inference does not survive its own audit, drop the objection. Do not lodge it in softened form.
 5. **Edit the file directly** using the Edit tool to insert **[bracketed comments]** inline after each word, phrase, clause, or sentence that requires attention. Preserve the author's original text—do not silently amend the prose itself; insert comments only.
 6. After editing the file, output **only** a brief concluding note (2–4 sentences) to the terminal, summarising the piece's chief strengths and the most pressing matters to address. Do not reproduce the marked-up text in the terminal.
+7. **Offer the remediation interview.** After the concluding note, ask the user (a single sentence will do) whether they would like to walk through the easily-remediable findings via interview. If they decline, stop. If they accept, conduct the interview as described in *Remediation Interview*, below.
+
+### Remediation Interview
+
+The interview lets the author dispatch the mechanical findings in one pass — the surface fixes a copy-editor would mark up — without having to read every bracketed comment in the file. It is offered, never imposed; some authors prefer to read the markup themselves, and that is the right of authorship.
+
+**What qualifies for the interview** (lodge as a question):
+- Typographical errors (transposed letters, doubled or missing words, stray punctuation)
+- Grammatical errors with a single correct repair (subject-verb agreement, homophones like *their/there*, broken verb forms, missing articles, stranded prepositions)
+- Internal inconsistencies with a clear reconciliation (same term used two ways in adjacent sentences; parallel sentences in two sections phrased differently)
+- Broken phrases left by interrupted revision (anacolutha where the intended sense is recoverable; copy-edit residues such as stray quotation marks or fragments of prior reviews)
+- Simple parallelism fixes that do not change meaning
+- Idiomatic preposition corrections ("comprising of" → "comprising"; "different than" → "different from")
+
+**What does NOT qualify** (leave for the author to read directly):
+- Diction recommendations that turn on tone, register, or the author's chosen voice
+- Structural critiques (section weight, sequence, set-ups paid off, schema reconciliation)
+- Substantive recasts of meaning or argument
+- Style devices the author may have deployed deliberately (hyphenated coinages, deliberate repetition, unusual rhythm)
+- Anything that asks the author to *write more* rather than fix what is there
+
+The principle: if the fix is a single keystroke or a one-clause swap with no real ambiguity about the author's intent, ask. If the fix would require the author to make a judgment about what they meant or what they want, the bracketed comment is doing its proper work — let it stand.
+
+**How to run the interview:**
+
+1. Identify the qualifying findings from the markup. Group them into batches of 2–4 (the maximum the AskUserQuestion tool accepts per call).
+2. For each question, quote the offending phrase (with enough surrounding context to locate it) and propose the repair. Where there is a single obviously-correct fix, offer it as Apply / Skip. Where there are two or three plausible repairs (e.g. "*different from*" vs. "*different to*"; "what is being welcomed" vs. "what is entering"), offer them as distinct options.
+3. Include a Skip option on every question. Never apply a change the user has not explicitly approved.
+4. When the user approves a fix, make two edits in one action: apply the prose change AND remove the corresponding bracketed comment. Both happen together; never leave a comment behind a fix that has been applied, and never apply a fix while leaving its comment in place.
+5. When the user skips a fix, leave both prose and comment exactly as they are.
+6. After each batch, send the next batch. Do not stop early unless the user signals they are done.
+7. When all qualifying findings have been offered, send a brief summary of what was applied and what was skipped, then stop. The remaining bracketed comments (the judgment calls and structural notes) stay in the file for the author to address directly.
+
+**Phrasing the offer:** keep it light — "Would you like to interview through the easily-remediable findings?" or "Want to walk through the mechanical fixes?" — not a procedural announcement. The interview is a courtesy, not a stage of the review.
+
+**On iterative rounds.** When a piece returns for a second or third review and qualifies for the interview again, the same rule applies: only the mechanical findings of the *current* round are interview-eligible. Do not re-offer corrections the user has already declined in a prior round.
 
 ### A note on flinching
 
