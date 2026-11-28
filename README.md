@@ -37,12 +37,13 @@ Outside Claude Code the `/ari:` prefix does not apply: each agent activates a sk
 | `animatic-voice` | Make an animatic-style explainer video with synthetic voiceover from a paper, essay or concept |
 | `alignment-briefing` | alignment-briefing diagnoses how a passage participates in competitive sensemaking |
 | `code-explainer` | Build a self-contained interactive HTML explainer ("field guide") for .NET source files |
+| `deep-critique` | Full critique of a written piece in a file: style, structure and argument, with comments written into the file |
 | `diagram-playground` | Interview the user to identify diagram elements, topology, geometric constraints, and allowed degrees of freedom; then generate a constrained… |
 | `engagement-guide` | Create an Engagement Guide for a source document |
 | `essay-explainer` | Build a self-contained interactive HTML explainer ("argument field guide") for an essay or other argumentative prose |
 | `four-registers` | Translate sentences across four linguistic registers (everyday, blunt, informal, formal) |
-| `oxford-review` | Review writing in the voice of a 1950s Oxford professor of literature and linguistics, marking up text with interstitial comments in **[bold… |
 | `performance-markup` | Mark up monologues, poems, and speeches for performance study with IPA transcription, energy direction, and prosody notation |
+| `quick-critique` | Quick sentence-level critique of pasted writing, returned inline with bracketed comments |
 | `rhetoric-analysis` | Analyze the rhetoric of a passage by marking up text with interstitial **[bold bracket]** annotations identifying classical and modern rhetorical… |
 | `rhetoric-chapter` | Generate PDF chapters about rhetorical devices styled after the Prestwick House handbook (Rhetorical Devices - A Handbook and Activities for… |
 | `rhetoric-tutor` | Interactive rhetoric tutor that teaches rhetorical devices through writing practice |
@@ -71,7 +72,8 @@ This repository was `anielsen108/claude-skills`. It absorbs `anielsen108/claude-
 
 | Now | Was |
 | --- | --- |
-| `oxford-review` | oxford-literary-review, explore-writing-reviewer, explore-writing-rhetoric/skill.md |
+| `deep-critique` | oxford-review, explore-writing-reviewer, explore-writing-rhetoric/skill.md |
+| `quick-critique` | oxford-literary-review |
 | `rhetoric-analysis` | rhetorical-analysis |
 | `performance-markup` | performance-mark-up |
 | `voice-practice` | voice-practice-builder |
