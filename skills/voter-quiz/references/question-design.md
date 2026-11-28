@@ -23,18 +23,20 @@ These contaminate the matching and must be avoided:
 
 Each question names a specific, contested government action. The user can imagine concrete officials voting yes or no on it.
 
+The place names in the examples below (Harrowmere, Tessaly County, Westmark, Route 9) come from the template's worked example, which is an invented ballot.
+
 | Action area          | Good question example                                                       |
 |----------------------|----------------------------------------------------------------------------|
-| Housing              | "Single-family neighborhoods should allow duplexes and ADUs by right."    |
-| Environment          | "California should aim for net-zero emissions sooner than 2045."          |
-| Transit              | "The SMART train should be expanded and continued."                       |
-| Public safety        | "The Sonoma County Sheriff should get more funding."                      |
+| Housing              | "Single-family neighborhoods should allow duplexes by right."             |
+| Environment          | "Westmark should close its coal-fired power plants by 2032."              |
+| Transit              | "The light rail line should be extended to the airport."                  |
+| Public safety        | "The Tessaly County Sheriff should get more funding."                     |
 | Public safety reform | "Mental health teams (not police) should respond to most crisis calls."   |
-| Taxes                | "Top earners should pay higher state taxes."                              |
-| Healthcare           | "California should move toward single-payer healthcare."                  |
+| Taxes                | "Top earners should pay a higher state income tax."                       |
+| Healthcare           | "The state should move toward single-payer healthcare."                   |
 | Education            | "More charter schools should be allowed."                                 |
-| Civil rights         | "Voter ID should be required."                                            |
-| Immigration          | "Local police should NOT cooperate with federal immigration enforcement." |
+| Civil rights         | "Voters should have to show photo ID at the polls."                       |
+| Immigration          | "Harrowmere police should stay out of federal immigration enforcement."   |
 | Agriculture          | "Pesticide use in agriculture should be more strictly regulated."         |
 
 Notice the pattern: subject + action verb + specific scope. Not "do you support X?" but "X should happen."
@@ -140,10 +142,10 @@ If you find yourself writing 5+ questions on one axis, you're probably re-asking
 ## Local Salience
 
 Prefer questions that name local entities and policies when they distinguish viable candidates:
-- "More housing should be built in **Petaluma**." (better than "in California")
-- "The **Sonoma County** Sheriff should get more funding." (better than "Sheriffs in general")
-- "**The SMART train** should be expanded and continued." (specific to NorCal)
-- "**Petaluma and Santa Rosa** should keep their urban growth boundaries." (only ask if the ballot has a UGB measure or a candidate who's notably for/against)
+- "Apartment buildings should be allowed within half a mile of **Harrowmere's** rail stations." (better than "near transit")
+- "The **Tessaly County** Sheriff should get more funding." (better than "Sheriffs in general")
+- "**Route 9** should be widened to six lanes." (better than "Highways should be widened")
+- "**Harrowmere** should keep its 35-foot height limit on new buildings." (only ask if the ballot has a height-limit measure or a candidate who's notably for/against)
 
 Local naming helps the user feel the question is about their actual ballot, and it forces specificity.
 
@@ -151,20 +153,23 @@ Local naming helps the user feel the question is about their actual ballot, and 
 
 For each ballot measure that has a substantive policy stance behind it, write at least one question that maps directly to it.
 
-Example: Sonoma's Measure B is the SMART tax extension. Question that maps:
-- "The SMART train should be expanded and continued." (yes ↔ YES on Measure B)
+Example: Measure C is a sales tax that pays for a light rail extension. Question that maps:
+- "The light rail line should be extended to the airport." (yes ↔ YES on Measure C)
 
-In the artifact, the DIRECT_MAPPINGS object connects this question to the measure recommendation. The user's direct answer to this question will drive the recommendation, with aggregate scoring as fallback for skipped questions.
+A measure that repeals or blocks something maps the other way. Question 2 repeals a restaurant meals tax:
+- "Harrowmere should keep its 1% tax on restaurant meals." (yes ↔ NO on Question 2, so `directYesMeans: 'no'`)
 
-Format in the template:
+In the artifact, the measure's `directQuestion` field connects this question to the measure recommendation. The user's direct answer to this question will drive the recommendation, with the measure's yes/no profiles as fallback for skipped questions.
+
+Format in the template, inside the `MEASURES` array:
 ```javascript
-const DIRECT_MAPPINGS = [
-  {
-    measureId: 'measureB',
-    question: 'The SMART train should be expanded and continued.',
-    yesMeansYes: true   // 'yes' answer → vote YES on the measure
-  }
-];
+{
+  id: 'measureC',
+  title: 'Measure C — Light Rail Extension Sales Tax',
+  directQuestion: 'The light rail line should be extended to the airport.',  // the question's exact text
+  directYesMeans: 'yes',   // 'yes' answer → vote YES on the measure; use 'no' for a repeal
+  // ... summary, directNote, yesProfile, noProfile, caseFor, caseAgainst
+}
 ```
 
 If a measure is more complex (e.g., a multi-part bond), you may not be able to direct-map. That's fine — fall back to aggregate scoring with a thoughtful explanation.
@@ -181,62 +186,43 @@ Before finalizing the QUESTIONS array, run through this checklist:
 - [ ] No redundant questions (if two questions always get the same answer from the same person, cut one)
 - [ ] Total question count is in the range determined by ballot complexity
 
-## Worked Example: Petaluma 16-Question Set
+## Worked Example: The Template's 17-Question Set
+
+The template's example ballot is invented: a general election in the city of Harrowmere, Tessaly County, state of Westmark.
 
 ```javascript
 const QUESTIONS = [
-  // HOUSING (2)
-  { c: 'Housing & Cost of Living', q: 'More housing should be built in Petaluma.',
-    d: { yimby: 8, progressive: 2 } },
-  { c: 'Housing & Cost of Living', q: 'Single-family neighborhoods should allow duplexes and ADUs by right.',
-    d: { yimby: 10, progressive: 4 } },
+  // HOUSING (3): two for, one against. Decides the mayor and council races.
+  { c: 'Housing & Cost of Living', q: "Apartment buildings should be allowed within half a mile of Harrowmere's rail stations.", d: { yimby: 10, transit: 3 } },
+  { c: 'Housing & Cost of Living', q: 'Single-family neighborhoods should allow duplexes by right.',               d: { yimby: 8, progressive: 3 } },
+  { c: 'Housing & Cost of Living', q: 'Harrowmere should keep its 35-foot height limit on new buildings.',         d: { yimby: -8 } },
 
-  // ENVIRONMENT (2)
-  { c: 'Environment & Climate', q: 'Wildfire prevention spending should be increased.',
-    d: { environment: 6, taxServices: 4 } },
-  { c: 'Environment & Climate', q: 'Pesticide use in agriculture should be more strictly regulated.',
-    d: { environment: 8, progressive: 4 } },
+  // ENVIRONMENT (2): opposing pair
+  { c: 'Environment & Climate',    q: 'Westmark should close its coal-fired power plants by 2032.',                d: { environment: 10, progressive: 4 } },
+  { c: 'Environment & Climate',    q: 'The Tessaly River wetlands should be opened to industrial development.',    d: { environment: -8 } },
 
-  // TRANSPORTATION (2) — opposing pair, drives Measure B
-  { c: 'Transportation', q: 'The SMART train should be expanded and continued.',
-    d: { transit: 10, environment: 4 } },
-  { c: 'Transportation', q: 'Highways should be widened to reduce traffic.',
-    d: { transit: -6, environment: -4 } },
+  // TRANSPORTATION (2): opposing pair. The first decides Measure C.
+  { c: 'Transportation',           q: 'The light rail line should be extended to the airport.',                    d: { transit: 10, environment: 3, taxServices: 3 } },
+  { c: 'Transportation',           q: 'Route 9 should be widened to six lanes.',                                   d: { transit: -6, environment: -4 } },
 
-  // PUBLIC SAFETY (2) — opposing pair
-  { c: 'Public Safety', q: 'The Sonoma County Sheriff should get more funding.',
-    d: { safetyHawk: 8, progressive: -4 } },
-  { c: 'Public Safety', q: 'Mental health teams (not police) should respond to most crisis calls.',
-    d: { safetyHawk: -6, progressive: 6 } },
+  // PUBLIC SAFETY (3): one for, two against. Decides the sheriff's race and the retention vote.
+  { c: 'Public Safety',            q: 'The Tessaly County Sheriff should get more funding.',                       d: { safetyHawk: 8, progressive: -4 } },
+  { c: 'Public Safety',            q: 'Mental health teams (not police) should respond to most crisis calls.',     d: { safetyHawk: -6, progressive: 6 } },
+  { c: 'Public Safety',            q: 'Cash bail should be ended for nonviolent offenses.',                        d: { safetyHawk: -8, progressive: 5 } },
 
-  // ECONOMY & TAXES (1)
-  { c: 'Economy & Taxes', q: 'Top earners should pay higher state taxes.',
-    d: { progressive: 8, taxServices: 8 } },
+  // TAXES (3): two for, one against. The third decides Question 2.
+  { c: 'Economy & Taxes',          q: 'Top earners should pay a higher state income tax.',                         d: { progressive: 8, taxServices: 8 } },
+  { c: 'Economy & Taxes',          q: 'County property tax rates should be cut.',                                  d: { taxServices: -8, progressive: -3 } },
+  { c: 'Economy & Taxes',          q: 'Harrowmere should keep its 1% tax on restaurant meals.',                    d: { taxServices: 6 } },
 
-  // HEALTHCARE (1)
-  { c: 'Healthcare', q: 'California should move toward single-payer healthcare.',
-    d: { progressive: 10, taxServices: 6 } },
+  // EDUCATION (2): opposing pair. Decides the Board of Education seat.
+  { c: 'Education',                q: 'K–12 schools should get more state funding.',                               d: { progressive: 6, taxServices: 6 } },
+  { c: 'Education',                q: 'More charter schools should be allowed.',                                   d: { progressive: -6 } },
 
-  // EDUCATION (2) — opposing pair, drives SPI race
-  { c: 'Education', q: 'K–12 schools should get more state funding.',
-    d: { progressive: 6, taxServices: 6 } },
-  { c: 'Education', q: 'More charter schools should be allowed.',
-    d: { progressive: -6 } },
-
-  // GOVERNMENT REFORM (1)
-  { c: 'Government & Reform', q: 'Voter ID should be required.',
-    d: { progressive: -6 } },
-
-  // SOCIAL (1) — Sonoma sanctuary salience
-  { c: 'Social Issues', q: 'Local police should NOT cooperate with federal immigration enforcement.',
-    d: { progressive: 8 } },
-
-  // AGRICULTURE & LOCAL (2)
-  { c: 'Agriculture & Local', q: 'Cannabis cultivation rules should be loosened to allow more growers.',
-    d: { progressive: 4 } },
-  { c: 'Agriculture & Local', q: 'Dairy farms should face stricter environmental rules.',
-    d: { environment: 8, progressive: 4 } },
+  // GOVERNMENT (2): opposing pair on the main axis
+  { c: 'Government & Reform',      q: 'Voters should have to show photo ID at the polls.',                         d: { progressive: -6 } },
+  { c: 'Government & Reform',      q: 'Harrowmere police should stay out of federal immigration enforcement.',     d: { progressive: 8, safetyHawk: -3 } },
 ];
 ```
 
-Note: 16 questions, 6 axes (progressive, taxServices, environment, transit, yimby, safetyHawk), opposing pairs on the most important axes, two questions specific to Sonoma agriculture. Direct mapping: SMART question → Measure B.
+Note: 17 questions, 6 axes (progressive, taxServices, environment, transit, yimby, safetyHawk). Every axis has at least one question that pushes each way. Direct mappings: the light rail question decides Measure C, and the restaurant tax question decides Question 2, a repeal, with `directYesMeans: 'no'`. The judicial retention vote has no direct question, so its profiles decide it.

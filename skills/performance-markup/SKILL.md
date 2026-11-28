@@ -53,7 +53,7 @@ Use IPA contour tones for mid-phrase and phrase-final intonation patterns.
 | ˧˩ | Mid falling | Settling, grounding, moving toward resolution |
 | ˩˧ | Low rising (partial) | Gathering energy, tentative lift, hesitation resolving |
 | ˧˥˧ | Rising-falling (peaking) | Emphasis with return, rhetorical highlighting, ironic stress |
-| ˩˧˩ | Falling-rising-falling (dipping) | Insinuation, subtext, emotional complexity, buried meaning |
+| ˧˩˧ | Falling-rising (dipping) | Insinuation, subtext, emotional complexity, buried meaning |
 
 Place contour tones immediately after the word they modify. Use mid-phrase contours to capture the melodic arc within phrases, not only at phrase boundaries.
 
@@ -74,15 +74,17 @@ Place contour tones immediately after the word they modify. Use mid-phrase conto
 ‿ liaison (link words without break)  
 ʔ glottal onset (hard attack on vowel)
 
-**Vocal quality** (bracket the affected passage):  
-<breathy> · <pressed> · <nasal> · <whispered> · <creaky> · <metallic> · <sob> · <laugh>
+**Vocal quality** (bracket the affected passage, opening before its first word and closing after its last, e.g. ⟨breathy⟩ … ⟨/breathy⟩):  
+⟨breathy⟩ · ⟨pressed⟩ · ⟨nasal⟩ · ⟨whispered⟩ · ⟨creaky⟩ · ⟨metallic⟩ · ⟨sob⟩ · ⟨laugh⟩
+
+Write these with the angle marks ⟨ ⟩, never with < >: a tag in ASCII angle brackets is read as HTML and disappears when the markup is rendered.
 
 ## Example
 
 LINE: Friends, Romans, countrymen, lend me your ears;  
 IPA: [fɹɛn̪d̥z] · [ˈɹəʊ.mənz] · [ˈkʰʌn.tɹ̥iˌmɛn] · [lɛn̪d̪ mi jɔː ˈɪəz]  
 ENERGY: Civic invocation—commanding but restrained. High tessitura, formal neutrality. Arms wide, palms open. No warmth yet; establishing public ethos.  
-PROSODY: [*f*] ˥**Friends**˥˧:, / ˦***Romans***˧˥˧::, / ˧countrymen˧˩, // [*mf*] ˨ˇlend‿me‿your **ears**˥˩;
+PROSODY: [*f*] ˥**Friends**˥˧:, / ˦***Romans***˧˥˧::, / ˧countrymen˧˩, // [*mf*] ˨ˇlend˩˧‿me‿your **ears**˥˩;
 
 ## Workflow
 

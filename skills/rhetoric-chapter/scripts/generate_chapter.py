@@ -8,7 +8,7 @@ Usage:
 
 The script reads chapter content from stdin as JSON with this structure:
 {
-    "device_number": 34,
+    "device_number": 34,  // optional; omit when the user gives no number
     "device_name": "Aposiopesis",
     "pronunciation": "ap oh sigh oh PEE sis",  // optional
     "tagline": "Sometimes the most powerful thing to say is...",
@@ -18,7 +18,7 @@ The script reads chapter content from stdin as JSON with this structure:
         ...
     ],
     "examples": [
-        {"text": "Example text here", "attribution": "Source", "explanation": "How it works"},
+        {"text": "Example text here, without quotation marks", "attribution": "Source", "explanation": "How it works"},
         ...
     ],
     "exercise1": {
@@ -39,33 +39,27 @@ The script reads chapter content from stdin as JSON with this structure:
         ]
     }
 }
+
+Strings are reportlab paragraph markup: use <b>...</b> and <i>...</i> (not
+Markdown), close every tag, and write a literal & as &amp;. The built-in
+fonts cannot print macrons, IPA symbols or Greek letters.
 """
 
 import sys
 import json
 from reportlab.lib.pagesizes import letter
 from reportlab.platypus import (
-    SimpleDocTemplate, Paragraph, Spacer, PageBreak,
-    KeepTogether, ListFlowable, ListItem
+    SimpleDocTemplate, Paragraph, Spacer, KeepTogether
 )
-from reportlab.lib.styles import ParagraphStyle, getSampleStyleSheet
+from reportlab.lib.styles import ParagraphStyle
 from reportlab.lib.units import inch
-from reportlab.lib.enums import TA_RIGHT, TA_CENTER, TA_JUSTIFY, TA_LEFT
+from reportlab.lib.enums import TA_RIGHT, TA_CENTER, TA_JUSTIFY
 from reportlab.lib import colors
 
 
 def create_styles():
     """Create all paragraph styles for the chapter."""
     styles = {}
-    
-    # Running header style
-    styles['running_header'] = ParagraphStyle(
-        'RunningHeader',
-        fontSize=9,
-        fontName='Helvetica',
-        alignment=TA_RIGHT,
-        textColor=colors.gray
-    )
     
     # Device header (e.g., "Device #34")
     styles['device_header'] = ParagraphStyle(
@@ -248,7 +242,8 @@ def build_chapter(data, output_path):
     story = []
     
     # Device header
-    story.append(Paragraph(f"Device #{data['device_number']}", styles['device_header']))
+    if data.get('device_number') is not None:
+        story.append(Paragraph(f"Device #{data['device_number']}", styles['device_header']))
     story.append(Paragraph(f"{data['device_name']}:", styles['device_name']))
     
     # Pronunciation (if provided)

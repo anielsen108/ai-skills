@@ -1,6 +1,6 @@
 # Comprehensive List of Rhetorical Devices
 
-This reference contains 60+ rhetorical devices drawn from Ward Farnsworth's Classical English series and the Prestwick House Rhetorical Devices Handbook.
+This reference contains 60 rhetorical devices drawn from Ward Farnsworth's Classical English series and the Prestwick House Rhetorical Devices Handbook.
 
 ## Repetition Devices
 
@@ -18,7 +18,7 @@ Combination of anaphora AND epistrophe—repetition at both start and end.
 
 ### 4. Anadiplosis (an-a-di-PLO-sis)
 Repeating the word that ENDS one clause at the BEGINNING of the next.
-> "I wasted time, and now doth time waste me." — Richard II
+> "The love of wicked men converts to fear; that fear to hate, and hate turns one or both to worthy danger and deserved death." — Richard II
 
 ### 5. Epizeuxis (ep-i-ZOOK-sis)
 Immediate repetition of a word for emphasis.
@@ -79,8 +79,8 @@ Deliberate omission of words implied by context.
 > "Some people prefer cats; others, dogs."
 
 ### 18. Zeugma (ZOOG-ma)
-One word (usually a verb) governing multiple objects in different senses.
-> "She lowered her standards and her neckline."
+One word (usually a verb) governing two or more parts of a sentence, stated once and understood with the rest. When the word changes sense from one part to the next, the figure is syllepsis (60).
+> "Lust conquered shame; audacity, fear; madness, reason." — Cicero
 
 ## Question Devices
 
@@ -119,8 +119,8 @@ Addressing an absent person, abstract idea, or inanimate object.
 > "Death, be not proud."
 
 ### 27. Prolepsis (pro-LEP-sis)
-Anticipating objections and meeting them preemptively.
-> "Critics will say this is idealistic. I say it is necessary."
+Speaking of a future event as though it had already happened. (The word is also used for answering an objection in advance; that figure is listed here as procatalepsis, 21.)
+> "If she finds out, I'm a dead man."
 
 ## Comparison Devices
 
@@ -150,7 +150,7 @@ Exaggeration for emphasis.
 Expanding on a statement to increase its importance.
 > "The earthquake—that devastating, terrifying, life-shattering earthquake—changed everything."
 
-### 34. Climax / Gradatio (kli-MAX)
+### 34. Climax / Gradatio (KLY-max)
 Arrangement of ideas in ascending order of importance.
 > "I came, I saw, I conquered."
 
@@ -269,7 +269,7 @@ Using a lesser term to diminish importance (opposite of auxesis).
 > Calling a mansion a "house"
 
 ### 60. Syllepsis (si-LEP-sis)
-Using one word to modify two others in different senses.
+A zeugma (18) in which the one word is taken in a different sense with each of the words it governs.
 > "He took his hat and his leave."
 
 ---

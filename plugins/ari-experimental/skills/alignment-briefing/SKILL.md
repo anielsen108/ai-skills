@@ -149,7 +149,7 @@ four dials. orthogonal. each with failure modes per setting.
 
 | setting | behavior | failure mode |
 |---|---|---|
-| **quick** | top-3 moves only; no counter-reading | miss structural context; scissor/L4 pattern-matching with no ballast |
+| **quick** | top-3 moves only; step 5 (counter-reading) is skipped, and the report and briefing say so | miss structural context; scissor/L4 pattern-matching with no ballast |
 | **medium** *(default)* | all 7 axes, brief; counter-reading one paragraph | the "medium-article" trap — readable but axes get compressed into vibes |
 | **deep** | all axes + sub-evidence + extended counter-reading + faction-genealogy | analyst fatigue; risk of over-reading; risk of letting charity dial drift |
 
@@ -234,6 +234,8 @@ if the passage is doing competitive-sensemaking work, *some* payload exists. if 
 
 ### step 5 — counter-reading (charity check)
 
+skip this step at `depth=quick`. write `COUNTER-READING: not run (depth=quick)` in the report and go on.
+
 write a short paragraph: *what would this passage look like if read as sincere L1 mapping — the author honestly trying to describe the territory?* then name the **delta** between that reading and your diagnosis.
 
 this step is the neutrality safety valve. run it *after* the diagnosis, not before, so the diagnosis stays uncolored and the charity gets its own dedicated pass.
@@ -270,7 +272,7 @@ translation rules:
   - *alignment payload* → "what it is trying to shift in public understanding"
 - keep quoted evidence in its existing form (quotes survive translation unchanged)
 - retain confidence calibration, but in prose ("high confidence that…", "medium confidence on…") — without referencing axes or tags
-- retain the counter-reading as an honesty check ("the charitable reading is X; the delta is Y")
+- retain the counter-reading as an honesty check ("the charitable reading is X; the delta is Y"). at `depth=quick` there is none to retain: say in one clause that the charitable reading was not checked
 - do not add new findings the analysis didn't contain
 - keep it terse — the briefing should be shorter than the analysis, not longer
 - write for an intelligent generalist who does not share the author's framework or the analyst's
@@ -285,7 +287,7 @@ the briefing's canonical section order:
 4. **Who gets strengthened, who gets weakened.** A compressed prose version of the alignment-payload block: advantaged, disadvantaged, vocabulary shifts.
 5. **Posture.** Mistake-frame vs. conflict-frame, any register-switch, any scissor shape — all in plain language.
 6. **What is conspicuously missing.** The non-claims from the fact ledger, translated into "here is what you would expect this piece to address and it doesn't." Label these as structural to the rhetorical role, not as failures.
-7. **How confident to be in this read.** Calibration in prose plus the single flip condition that matters most.
+7. **How confident to be in this read.** Calibration in prose, the charitable reading and how far it differs from this one (where the analysis ran a counter-reading), plus the single flip condition that matters most.
 8. **Bottom line.** One short paragraph the reader can carry into a meeting: what to take seriously from the piece, and what to notice so that assent to the data does not drag assent to the conclusion.
 
 the briefing section headings should be written as natural English (e.g. "What It Is Actually Doing"), not with the tag-name form. assume the reader has not read part 1.
@@ -378,34 +380,36 @@ NET EFFECT
 [always — Part 2 is mandatory; the `# PART 2 — BRIEFING` heading is the anchor target of the "Skip to briefing" link in the header]
 # PART 2 — BRIEFING
 
-  ## What It Is
-    [one paragraph: who wrote it, where, surface argument.]
+## What It Is
+[one paragraph: who wrote it, where, surface argument.]
 
-  # The Surface Argument
-    [one short paragraph in plain English.]
+## The Surface Argument
+[one short paragraph in plain English.]
 
-  # What It Is Actually Doing
-    [2–4 subsections, each named in plain language,
-     each containing quoted evidence and a short explanation.]
+## What It Is Actually Doing
+[2–4 subsections, each named in plain language,
+each containing quoted evidence and a short explanation.]
 
-  # Who Gets Strengthened, Who Gets Weakened
-    - Advantaged: ...
-    - Disadvantaged: ...
-    - Vocabulary shifts: ...
+## Who Gets Strengthened, Who Gets Weakened
+- Advantaged: ...
+- Disadvantaged: ...
+- Vocabulary shifts: ...
 
-  # Posture
-    [mistake-frame / conflict-frame / register-switch / scissor shape,
-     all in plain language — no tag names, no level labels.]
+## Posture
+[mistake-frame / conflict-frame / register-switch / scissor shape,
+all in plain language — no tag names, no level labels.]
 
-  # What Is Conspicuously Missing
-    [the non-claims from the fact ledger, translated.]
+## What Is Conspicuously Missing
+[the non-claims from the fact ledger, translated.]
 
-  # How Confident to Be in This Read
-    [prose calibration + single most important flip condition.]
+## How Confident to Be in This Read
+[prose calibration + the charitable reading and how far it differs from this one, where the analysis ran a counter-reading + single most important flip condition.]
 
-  # Bottom Line
-    [one short paragraph the reader can carry into a meeting.]
+## Bottom Line
+[one short paragraph the reader can carry into a meeting.]
 ```
+
+in Part 2, write every section heading at the same level (`##`, under the `# PART 2 — BRIEFING` heading) and start every body line at the left margin. an indented body line renders as a code block.
 
 ---
 
@@ -413,8 +417,8 @@ NET EFFECT
 
 - [ ] step 0 was actually run — either a triage-out or a stated reason to proceed
 - [ ] every tag is backed by a *quoted* fragment, not paraphrase
-- [ ] every axis has an entry, including `[NOT-APPLICABLE]` where nothing was found
-- [ ] counter-reading was written *after* diagnosis and names a non-trivial delta
+- [ ] every axis has an entry, including `[NOT-APPLICABLE]` where nothing was found (at `depth=quick`: the top-3 moves only)
+- [ ] counter-reading was written *after* diagnosis and names a non-trivial delta (not at `depth=quick`, which runs none)
 - [ ] alignment payload names both a beneficiary *and* a casualty (not just one)
 - [ ] drift budget stayed low — the diagnosis is traceable to the literal text
 - [ ] confidence is calibrated, not uniformly HIGH or uniformly LOW
@@ -453,6 +457,8 @@ NET EFFECT
 ---
 
 ## worked examples
+
+these examples show the tagging judgments only. each compresses Part 1 into bullets and leaves out the header and, in examples 1 and 2, Part 2. they are not output templates: a real output uses the full schema above and always carries Part 2.
 
 ### example 1 — scissor-heavy culture-war tweet
 
@@ -517,7 +523,9 @@ NET EFFECT
 
 - step 0 triage: no vocabulary term with faction valence; no normative claim about a collective; no framing of disagreement; terms carry no extra-denotational social accounting.
 - `[NO-COMPETITIVE-WORK-DETECTED]`
-- stop.
+- stop the analysis here.
+
+**briefing (Part 2, in full):** "This passage states a theorem of group theory and sketches its proof. It is not trying to move opinion or build a coalition, so there is nothing further to brief."
 
 caveat: if this passage were embedded in a piece arguing "mathematics is apolitical" or "mathematics is inherently political," the *framing* around this passage would be competitive — but the passage itself isn't.
 

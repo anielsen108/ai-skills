@@ -14,7 +14,7 @@ Analyze passages by inserting **[bold bracket]** annotations identifying rhetori
 3. Mark up the text with inline annotations
 4. Append the glossary with all devices identified
 
-For comprehensive device definitions and pronunciations, consult `references/devices.md`.
+For definitions, pronunciations and examples of the classical figures and sentence types, consult `references/devices.md`. It does not cover every term in the lists below (analogy, onomatopoeia, the voice, tense and aspect terms, and the syntactic effects are defined only here).
 
 ## Inline Markup Format
 
@@ -30,7 +30,7 @@ When multiple devices overlap, combine them in a single bracket or use sequentia
 
 ## Device Categories
 
-### Classical Tropes (Figures of Thought)
+### Classical Figures (Schemes and Tropes)
 
 **Repetition patterns:**
 - anaphora (repetition at start)
@@ -42,6 +42,7 @@ When multiple devices overlap, combine them in a single bracket or use sequentia
 
 **Structural patterns:**
 - chiasmus (ABBA structure)
+- antimetabole (chiasmus that repeats the same words in reverse order)
 - antithesis (contrasting ideas in parallel)
 - isocolon (parallel clauses of equal length)
 - tricolon (three parallel elements)
@@ -127,7 +128,7 @@ After the marked passage, include:
 **device-name** (pronunciation if non-English): Definition. Example if helpful.
 ```
 
-Sort alphabetically. Include pronunciation for Greek and Latin terms using IPA or phonetic respelling.
+Sort alphabetically, and include every device named in the markup. Include pronunciation for Greek and Latin terms using IPA or phonetic respelling; words long naturalised in English (climax, metaphor) need none.
 
 ## Example
 
@@ -137,22 +138,18 @@ Sort alphabetically. Include pronunciation for Greek and Latin terms using IPA o
 
 **Output:**
 
-We shall fight on the beaches, **[anaphora: "we shall fight"]** we shall fight on the landing grounds, we shall fight in the fields and in the streets, we shall fight in the hills **[climax: ascending from beaches through streets to hills; isocolon: parallel clause lengths; polysyndeton: repeated "and" in "fields and in the streets"]**; we shall never surrender **[epistrophe: final clause varies the pattern; litotes-adjacent: "never surrender" rather than "always fight"]**. **[Sentence architecture: freight-train cumulative sentence; paratactic coordination builds momentum]**
+```markdown
+We shall fight on the beaches, we shall fight on the landing grounds, we shall fight in the fields and in the streets, we shall fight in the hills **[anaphora: "we shall fight" opens four successive clauses; asyndeton: the clauses stand side by side with no conjunction between them; isocolon: clauses of similar length and build]**; we shall never surrender **[climax: the series resolves in its shortest and strongest clause]**. **[Sentence architecture: parataxis; coordinate clauses in series build momentum]**
 
 ## Glossary
 
 **anaphora** (uh-NAF-er-uh, Greek ἀναφορά): Repetition of a word or phrase at the beginning of successive clauses.
 
+**asyndeton** (uh-SIN-deh-ton, Greek ἀσύνδετον): Omission of conjunctions between clauses or phrases.
+
 **climax** (Greek κλῖμαξ, "ladder"): Arrangement of words, phrases, or clauses in order of increasing importance.
-
-**epistrophe** (eh-PIS-troh-fee, Greek ἐπιστροφή): Repetition at the end of successive clauses; the reverse of anaphora.
-
-**freight-train sentence**: A cumulative sentence built from coordinate clauses linked in series, creating forward momentum.
 
 **isocolon** (eye-SOH-koh-lon, Greek ἰσόκωλον): Parallel structure with clauses of approximately equal length.
 
-**litotes** (LYE-toh-teez, Greek λιτότης): Understatement by negating the contrary; here "never surrender" approaches this by avoiding direct positive assertion.
-
 **parataxis** (PAIR-uh-TAK-sis, Greek παράταξις): Coordination of clauses without subordination, creating a sense of equality among ideas.
-
-**polysyndeton** (pol-ee-SIN-deh-ton, Greek πολυσύνδετον): Deliberate use of multiple conjunctions in close succession.
+```

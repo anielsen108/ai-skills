@@ -7,19 +7,27 @@ VOTER QUIZ TEMPLATE
 This template is the skeleton of a voter quiz artifact. To customize for a
 specific election and location, edit the sections marked CUSTOMIZE below.
 
-CUSTOMIZATION POINTS (search for "CUSTOMIZE:"):
-  1. AREA constant         — your location and district info
-  2. QUESTIONS array       — your 10–25 policy-specific questions
-  3. CANDIDATES object     — candidate slates with scores and viability
-  4. UNCONTESTED constant  — uncontested seats
-  5. MEASURES array        — ballot measures with direct-question mappings
-  6. RACE_GROUPS array     — which races to display, in what order, in what section
-  7. Welcome screen text   — masthead, headline, lede
-  8. Verify URL            — link to official voter information guide
+CUSTOMIZATION POINTS (search for "CUSTOMIZE:"), in file order:
+  1. AXES object           — the scoring axes for this ballot, with weights
+  2. AREA constant         — the location and its district numbers
+  3. Election labels       — ELECTION_LABEL, ELECTION_DATE_LONG, VERIFY_URL,
+                             RESEARCHED_ON, DISCLAIMER_HTML
+  4. PARTIES object        — party codes as this ballot prints them
+  5. BALLOT_CHOICES array  — only where the voter picks a ballot (closed primary)
+  6. QUESTIONS array       — 10–25 policy-specific yes/no questions
+  7. CANDIDATES object     — candidate slates with scores and viability
+  8. UNCONTESTED constant  — seats for which only one candidate filed
+  9. MEASURES array        — ballot measures with direct-question mappings
+ 10. RACE_GROUPS array     — which races to display, in what order and section
 
-Everything else (CSS, scoring algorithm, reason extraction, viable filter,
-download generation, party labels) is automatic — don't change those parts
-unless you know what you're doing.
+The data between the CUSTOMIZE markers is a worked example: a general
+election in the city of Harrowmere, Tessaly County, state of Westmark.
+The place, the people and the measures are all invented. Replace all of
+it. Everything else (CSS, the engine
+below the data: scoring, reasons, viable filter, results, cheat sheet) reads
+only those blocks and names no place, party, office or axis of its own.
+The page title, the welcome text and the download filename are built from
+AREA and the election labels.
 
 See the SKILL.md and references/ files for full design guidance.
 ================================================================================
@@ -28,7 +36,7 @@ See the SKILL.md and references/ files for full design guidance.
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Sonoma County Voter Quiz — June 2, 2026 Primary</title>
+<title>Voter Quiz</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,300..900&family=DM+Sans:opsz,wght@9..40,300..700&display=swap" rel="stylesheet">
@@ -572,8 +580,29 @@ See the SKILL.md and references/ files for full design guidance.
 
 <script>
 //==============================================================
-// SONOMA COUNTY JUNE 2, 2026 PRIMARY — VOTER QUIZ
+// VOTER QUIZ — DATA (worked example: Harrowmere, Tessaly County, a November
+// 2026 general election. The place, people and measures are invented.)
 //==============================================================
+
+// ==============================================================
+// CUSTOMIZE: AXES object
+// The scoring axes for THIS ballot (SKILL.md, Step 3): the 4–7
+// dimensions on which its viable candidates actually disagree.
+// Every axis named in a question's deltas, a candidate's scores or
+// a measure's profile must be declared here. An undeclared axis is
+// reported as a setup problem and takes no part in matching.
+//   weight: how much the axis counts in matching (about 0.5 to 1.5)
+//   high / low: words for a voter who leans strongly positive /
+//               negative on the axis, used in the "Your Profile" line
+// ==============================================================
+const AXES = {
+  progressive: { weight: 1.5, high: 'progressive-leaning',             low: 'conservative-leaning' },
+  taxServices: { weight: 0.8, high: 'supportive of public investment', low: 'fiscally cautious' },
+  environment: { weight: 0.9, high: 'environmentally focused',         low: 'skeptical of environmental regulation' },
+  yimby:       { weight: 0.7, high: 'pro-housing',                     low: 'protective of existing neighborhoods' },
+  transit:     { weight: 0.6, high: 'pro-transit',                     low: 'roads-first' },
+  safetyHawk:  { weight: 0.8, high: 'strong on policing',              low: 'reform-minded on public safety' },
+};
 
 // ==============================================================
 // CUSTOMIZE: AREA constant
@@ -581,45 +610,75 @@ See the SKILL.md and references/ files for full design guidance.
 // - id: a slug identifier (used internally only)
 // - label: display name shown in masthead and headers
 // - meta: brief district summary shown in the welcome footnote
-// - cd / sd / ad / sup: district numbers (used to look up slate keys
-//   like cd2, ss2, ad12, sup2 in the CANDIDATES object)
+// - any further keys you need, usually district numbers. Each is
+//   available in RACE_GROUPS titles and slate keys as {area.KEY}, and a
+//   numeric one also as {area.KEYOrd} (2 → "nd"). The example uses
+//   hd / ward for its state house district and city ward; another
+//   ballot might use cd, precinct or schoolDistrict.
 // ==============================================================
 const AREA = {
-  id: 'petaluma',
-  label: 'Petaluma',
-  meta: 'CD-2 · SD-2 · AD-12 · Sup-D2',
-  cd: 2,
-  ad: 12,
-  sup: 2
+  id: 'harrowmere',
+  label: 'Harrowmere',
+  meta: 'House District 14 · Ward 3',
+  hd: 14,
+  ward: 3
 };
 
 // ==============================================================
 // CUSTOMIZE: Election labels and links
-// - ELECTION_LABEL: shown in results masthead (e.g. "June 2, 2026 · Sonoma County")
+// - ELECTION_LABEL: shown in results masthead (e.g. "November 3, 2026 · Tessaly County")
 // - ELECTION_DATE_LONG: longer form for the welcome screen
 // - VERIFY_URL: link to the official voter information guide
-// - DISCLAIMER_HTML: HTML for the on-screen disclaimer at the end of results
+// - RESEARCHED_ON: the date the candidate positions were researched
+// - DISCLAIMER_HTML: HTML for the on-screen disclaimer at the end of
+//   results. Rewrite its second sentence to say how THIS election
+//   works and who was left out of matching as not viable.
 // ==============================================================
-const ELECTION_LABEL = 'June 2, 2026 · Sonoma County';
-const ELECTION_DATE_LONG = 'Statewide Direct Primary · Tuesday June 2, 2026';
-const VERIFY_URL = 'https://sonomacounty.gov/administrative-support-and-fiscal-services/registrar-of-voters/elections/june-2-2026-statewide-direct-primary-election';
+const ELECTION_LABEL = 'November 3, 2026 · Tessaly County';
+const ELECTION_DATE_LONG = 'General Election · Tuesday November 3, 2026';
+const VERIFY_URL = 'https://example.org/tessaly-county/elections';
+const RESEARCHED_ON = 'September 2026';
 const DISCLAIMER_HTML = `
-  <strong>About these recommendations.</strong> Matches are computed by mapping your quiz answers to the publicly known positions of each candidate.
-  <strong>Recommendations are limited to candidates considered viable in California's top-two primary</strong>
-  (major-party candidates with institutional backing and a realistic shot at advancing to November) — third-party and minor candidates are excluded by default.
+  <strong>This is the template's example.</strong> Harrowmere, Tessaly County, their candidates and their measures are invented.
+  <strong>About these recommendations.</strong> Matches are computed by mapping your quiz answers to the publicly known positions of each candidate, as researched in ${RESEARCHED_ON}; they are estimates.
+  <strong>Recommendations are limited to candidates considered viable.</strong>
+  Most of these races go to whoever gets the most votes, so a candidate with no realistic chance of winning is listed on the race card but not matched. The mayor's race is ranked-choice, so every candidate in it is matched.
   For very local races, public position data is limited — please read the candidate statements in your
   <a href="${VERIFY_URL}" target="_blank" style="color: var(--accent);">official Voter Information Guide</a>
   before voting. This quiz is not affiliated with any campaign or political party.
 `;
 
-// ============== QUESTIONS ===================================
-// Each question has impact deltas on scoring axes.
-// Axes: progressive, yimby, environment, transit, safetyHawk, taxServices
-// (yes answers contribute the listed deltas; no answers contribute -delta)
-// Multiple-choice questions specify per-option impacts.
+// ==============================================================
+// CUSTOMIZE: PARTIES object
+// Party code → the label this ballot prints. Use the codes in each
+// candidate's `party` field; '' means a nonpartisan race (no label).
+// ==============================================================
+const PARTIES = {
+  'D': 'Democratic',
+  'R': 'Republican',
+  'G': 'Green',
+  'L': 'Libertarian',
+  'I': 'Independent'
+};
 
 // ==============================================================
-// CUSTOMIZE: QUESTIONS array
+// CUSTOMIZE: BALLOT_CHOICES array
+// Leave empty when every voter in AREA receives the same ballot.
+// Where the voter must choose a ballot (a closed or semi-closed party
+// primary), list the choices. The welcome screen then asks which one,
+// and a race in RACE_GROUPS marked `ballot: 'ID'` (or an array of ids)
+// appears only on that ballot. Races without `ballot` appear on all.
+//   [ { id: 'D', label: 'Democratic primary ballot' },
+//     { id: 'R', label: 'Republican primary ballot' } ]
+// ==============================================================
+const BALLOT_CHOICES = [];
+
+// ============== QUESTIONS ===================================
+// Each question has impact deltas on the axes declared in AXES.
+// (yes answers contribute the listed deltas; no answers contribute -delta)
+
+// ==============================================================
+// CUSTOMIZE: QUESTIONS array (and MIN_ANSWERS just after it)
 // 10–25 policy-specific yes/no questions. NO general orientation
 // questions (no "how would you describe yourself politically?").
 // Each question is a specific government action.
@@ -633,48 +692,46 @@ const DISCLAIMER_HTML = `
 // See references/question-design.md for full guidance.
 // ==============================================================
 const QUESTIONS = [
-  // HOUSING (2) — broad yimby + intensity (matters for AD-12)
-  { c: 'Housing & Cost of Living', q: 'More housing should be built in Petaluma.',                            d: { yimby: 8, progressive: 2 } },
-  { c: 'Housing & Cost of Living', q: 'Single-family neighborhoods should allow duplexes and ADUs by right.', d: { yimby: 10, progressive: 4 } },
+  // HOUSING (3): two for, one against. Decides the mayor and council races.
+  { c: 'Housing & Cost of Living', q: "Apartment buildings should be allowed within half a mile of Harrowmere's rail stations.", d: { yimby: 10, transit: 3 } },
+  { c: 'Housing & Cost of Living', q: 'Single-family neighborhoods should allow duplexes by right.',               d: { yimby: 8, progressive: 3 } },
+  { c: 'Housing & Cost of Living', q: 'Harrowmere should keep its 35-foot height limit on new buildings.',         d: { yimby: -8 } },
 
-  // ENVIRONMENT (2) — Sonoma-salient + ag tie-in (matters for AD-12, BoE, Measure B)
-  { c: 'Environment & Climate',    q: 'Wildfire prevention spending should be increased.',                    d: { environment: 6, taxServices: 4 } },
-  { c: 'Environment & Climate',    q: 'Pesticide use in agriculture should be more strictly regulated.',      d: { environment: 8, progressive: 4 } },
+  // ENVIRONMENT (2): opposing pair
+  { c: 'Environment & Climate',    q: 'Westmark should close its coal-fired power plants by 2032.',                d: { environment: 10, progressive: 4 } },
+  { c: 'Environment & Climate',    q: 'The Tessaly River wetlands should be opened to industrial development.',    d: { environment: -8 } },
 
-  // TRANSPORTATION (2) — opposing pair, drives Measure B
-  { c: 'Transportation',           q: 'The SMART train should be expanded and continued.',                    d: { transit: 10, environment: 4 } },
-  { c: 'Transportation',           q: 'Highways should be widened to reduce traffic.',                        d: { transit: -6, environment: -4 } },
+  // TRANSPORTATION (2): opposing pair. The first decides Measure C.
+  { c: 'Transportation',           q: 'The light rail line should be extended to the airport.',                    d: { transit: 10, environment: 3, taxServices: 3 } },
+  { c: 'Transportation',           q: 'Route 9 should be widened to six lanes.',                                   d: { transit: -6, environment: -4 } },
 
-  // PUBLIC SAFETY (2) — sheriff base + reform contrast
-  { c: 'Public Safety',            q: 'The Sonoma County Sheriff should get more funding.',                   d: { safetyHawk: 8, progressive: -4 } },
-  { c: 'Public Safety',            q: 'Mental health teams (not police) should respond to most crisis calls.',d: { safetyHawk: -6, progressive: 6 } },
+  // PUBLIC SAFETY (3): one for, two against. Decides the sheriff's race and the retention vote.
+  { c: 'Public Safety',            q: 'The Tessaly County Sheriff should get more funding.',                       d: { safetyHawk: 8, progressive: -4 } },
+  { c: 'Public Safety',            q: 'Mental health teams (not police) should respond to most crisis calls.',     d: { safetyHawk: -6, progressive: 6 } },
+  { c: 'Public Safety',            q: 'Cash bail should be ended for nonviolent offenses.',                        d: { safetyHawk: -8, progressive: 5 } },
 
-  // ECONOMY & TAXES (1) — specific tax policy
-  { c: 'Economy & Taxes',          q: 'Top earners should pay higher state taxes.',                           d: { progressive: 8, taxServices: 8 } },
+  // TAXES (3): two for, one against. The third decides Question 2.
+  { c: 'Economy & Taxes',          q: 'Top earners should pay a higher state income tax.',                         d: { progressive: 8, taxServices: 8 } },
+  { c: 'Economy & Taxes',          q: 'County property tax rates should be cut.',                                  d: { taxServices: -8, progressive: -3 } },
+  { c: 'Economy & Taxes',          q: 'Harrowmere should keep its 1% tax on restaurant meals.',                    d: { taxServices: 6 } },
 
-  // HEALTHCARE (1)
-  { c: 'Healthcare',               q: 'California should move toward single-payer healthcare.',               d: { progressive: 10, taxServices: 6 } },
+  // EDUCATION (2): opposing pair. Decides the Board of Education seat.
+  { c: 'Education',                q: 'K–12 schools should get more state funding.',                               d: { progressive: 6, taxServices: 6 } },
+  { c: 'Education',                q: 'More charter schools should be allowed.',                                   d: { progressive: -6 } },
 
-  // EDUCATION (2) — sharp contrast pair, drives SPI race
-  { c: 'Education',                q: 'K–12 schools should get more state funding.',                          d: { progressive: 6, taxServices: 6 } },
-  { c: 'Education',                q: 'More charter schools should be allowed.',                              d: { progressive: -6 } },
-
-  // GOVERNMENT & REFORM (1) — clean conservative-direction signal
-  { c: 'Government & Reform',      q: 'Voter ID should be required.',                                         d: { progressive: -6 } },
-
-  // SOCIAL (1) — Sonoma sanctuary salience
-  { c: 'Social Issues',            q: 'Local police should NOT cooperate with federal immigration enforcement.', d: { progressive: 8 } },
-
-  // AGRICULTURE & LOCAL (2) — Sonoma-specific
-  { c: 'Agriculture & Local',      q: 'Cannabis cultivation rules should be loosened to allow more growers.', d: { progressive: 4 } },
-  { c: 'Agriculture & Local',      q: 'Dairy farms should face stricter environmental rules.',                d: { environment: 8, progressive: 4 } },
+  // GOVERNMENT (2): opposing pair on the main axis
+  { c: 'Government & Reform',      q: 'Voters should have to show photo ID at the polls.',                         d: { progressive: -6 } },
+  { c: 'Government & Reform',      q: 'Harrowmere police should stay out of federal immigration enforcement.',     d: { progressive: 8, safetyHawk: -3 } },
 ];
 
+// A voter who answers fewer questions than this gets no recommendations.
+const MIN_ANSWERS = Math.max(3, Math.ceil(QUESTIONS.length * 0.3));
+
 // ============== CANDIDATES ==================================
-// Each candidate has scores on the same axes.
+// Each candidate has scores on the axes declared in AXES. In the example:
 // progressive: -100 (very conservative) to +100 (very progressive)
 // taxServices: how much they support taxing-and-spending
-// transit: how supportive of transit/SMART
+// transit: how supportive of public transit
 // environment: how strongly pro-environment
 // yimby: how supportive of pro-housing density policies
 // safetyHawk: how police-and-prosecution oriented
@@ -687,212 +744,76 @@ const QUESTIONS = [
 // Each candidate object:
 //   {
 //     name: 'Candidate Name',
-//     party: 'D' | 'R' | 'NPP' | 'G' | 'P&F' | 'L' | 'AI' | '',
+//     party: a code from PARTIES, or '' in a nonpartisan race,
 //     desc: 'Ballot designation (incumbent, profession, etc.)',
 //     viable: true | false,   // optional, defaults to true
-//     s: { progressive: -100..+100, taxServices: -100..+100, ... }
+//     s: { axisName: -100..+100, ... }   // one score per axis in AXES
 //   }
 //
-// Set viable: false for third-party candidates in major races,
-// dropped-out candidates, and very low-profile filings.
+// Set viable: false for candidates with no realistic path under this
+// election's rules, dropped-out candidates, and very low-profile
+// filings. They are left out of matching and listed on the race card
+// as "also on the ballot, not matched".
 //
 // See references/candidate-scoring.md for full scoring rubric.
 // ==============================================================
 const CANDIDATES = {
-  // -------- FEDERAL ---------
-  cd1: [
-    { name: 'Mike McGuire',       party: 'D', desc: 'CA State Senator', s: { progressive: 50, taxServices: 50, transit: 60, environment: 60, yimby: 40, safetyHawk: 0 } },
-    { name: 'Audrey Denney',      party: 'D', desc: 'Educator/Nonprofit Consultant', s: { progressive: 55, taxServices: 50, transit: 50, environment: 60, yimby: 30, safetyHawk: -10 } },
-    { name: 'Janice Karrman',     party: 'D', desc: 'Retired Wine Broker', viable: false, s: { progressive: 35, taxServices: 30, transit: 30, environment: 40, yimby: 20, safetyHawk: 0 } },
-    { name: 'Timothy Sean Kelly', party: 'NPP', desc: 'Housing Attorney/Educator', s: { progressive: 30, taxServices: 30, transit: 30, environment: 40, yimby: 50, safetyHawk: -10 } },
-    { name: 'James Gallagher',    party: 'R', desc: 'Farmer/State Assemblyman', s: { progressive: -55, taxServices: -50, transit: -30, environment: -40, yimby: -10, safetyHawk: 50 } },
-    { name: 'Richard T. Minner',  party: 'NPP', desc: 'Software Architect', viable: false, s: { progressive: 0, taxServices: 0, transit: 0, environment: 10, yimby: 10, safetyHawk: 0 } },
-  ],
-  cd2: [
-    { name: 'Jared Huffman',         party: 'D', desc: 'U.S. Representative (incumbent)', s: { progressive: 65, taxServices: 60, transit: 70, environment: 80, yimby: 30, safetyHawk: -20 } },
-    { name: 'Rose Penelope Yee',     party: 'D', desc: 'Finance Businesswoman', s: { progressive: 30, taxServices: 30, transit: 40, environment: 40, yimby: 30, safetyHawk: 0 } },
-    { name: 'Nicolette Hahn Niman',  party: 'NPP', desc: 'Author/Rancher', s: { progressive: 20, taxServices: 10, transit: 20, environment: 70, yimby: -10, safetyHawk: 0 } },
-    { name: 'Gregory Burgess',       party: 'NPP', desc: 'Elder Caregiver', viable: false, s: { progressive: 10, taxServices: 10, transit: 20, environment: 30, yimby: 0, safetyHawk: 0 } },
-    { name: 'Robin Littau',          party: 'R', desc: 'School Board Member', s: { progressive: -55, taxServices: -50, transit: -30, environment: -40, yimby: -10, safetyHawk: 40 } },
-    { name: 'Paul Saulsbury',        party: 'R', desc: 'Mobile Crisis Clinician', s: { progressive: -30, taxServices: -20, transit: -10, environment: -10, yimby: 0, safetyHawk: 30 } },
-    { name: 'Tim Geist',             party: 'R', desc: 'Retired Researcher', viable: false, s: { progressive: -50, taxServices: -50, transit: -30, environment: -30, yimby: -10, safetyHawk: 40 } },
-    { name: 'Angelita Valles',       party: 'R', desc: 'Business Owner', viable: false, s: { progressive: -50, taxServices: -50, transit: -30, environment: -30, yimby: -10, safetyHawk: 40 } },
-  ],
-  cd4: [
-    { name: 'Mike Thompson',  party: 'D', desc: 'Member of Congress (incumbent)', s: { progressive: 45, taxServices: 50, transit: 50, environment: 60, yimby: 20, safetyHawk: 0 } },
-    { name: 'Eric Jones',     party: 'D', desc: 'Businessman/Nonprofit Executive', s: { progressive: 35, taxServices: 30, transit: 40, environment: 50, yimby: 30, safetyHawk: 0 } },
-    { name: 'John MacKenzie', party: 'R', desc: 'Registered Nurse', s: { progressive: -45, taxServices: -40, transit: -20, environment: -20, yimby: 0, safetyHawk: 30 } },
-    { name: 'Ray Riehle',     party: 'R', desc: 'Business Owner/Entrepreneur', s: { progressive: -50, taxServices: -50, transit: -30, environment: -30, yimby: 0, safetyHawk: 40 } },
-    { name: 'Sharon Brown',   party: 'R', desc: 'Registered Nurse', viable: false, s: { progressive: -45, taxServices: -45, transit: -20, environment: -20, yimby: 0, safetyHawk: 30 } },
-    { name: 'Jimih Jones',    party: 'R', desc: 'Parts Manager', viable: false, s: { progressive: -50, taxServices: -50, transit: -30, environment: -30, yimby: -10, safetyHawk: 40 } },
-    { name: 'Mandy Ghusar',   party: 'R', desc: 'LVN Nurse', viable: false, s: { progressive: -45, taxServices: -45, transit: -20, environment: -20, yimby: 0, safetyHawk: 30 } },
-    { name: 'Chuck Uribe',    party: 'R', desc: 'Public School Teacher', viable: false, s: { progressive: -40, taxServices: -30, transit: -10, environment: -10, yimby: 0, safetyHawk: 30 } },
-    { name: 'Thomas M. Roach',party: 'NPP', desc: '', viable: false, s: { progressive: 0, taxServices: 0, transit: 0, environment: 0, yimby: 0, safetyHawk: 0 } },
-  ],
-
-  // -------- GOVERNOR (top contenders only — narrow field) --------
+  // -------- GOVERNOR (three viable, two not) --------
   governor: [
-    { name: 'Katie Porter',         party: 'D', desc: 'Consumer Protection Advocate',                          s: { progressive: 65, taxServices: 60, transit: 50, environment: 70, yimby: 40, safetyHawk: -10 } },
-    { name: 'Tony K. Thurmond',     party: 'D', desc: 'CA Superintendent of Public Instruction',               s: { progressive: 55, taxServices: 60, transit: 40, environment: 60, yimby: 30, safetyHawk: -10 } },
-    { name: 'Tom Steyer',           party: 'D', desc: 'Climate Advocate',                                      s: { progressive: 50, taxServices: 50, transit: 50, environment: 80, yimby: 40, safetyHawk: 0 } },
-    { name: 'Antonio Villaraigosa', party: 'D', desc: 'Housing Affordability Advocate',                        s: { progressive: 25, taxServices: 30, transit: 50, environment: 40, yimby: 60, safetyHawk: 10 } },
-    { name: 'Xavier Becerra',       party: 'D', desc: 'Voting Rights Attorney',                                s: { progressive: 30, taxServices: 35, transit: 30, environment: 50, yimby: 30, safetyHawk: 0 } },
-    { name: 'Betty T. Yee',         party: 'D', desc: 'Family Care Navigator',                                 s: { progressive: 35, taxServices: 40, transit: 40, environment: 50, yimby: 25, safetyHawk: 0 } },
-    { name: 'Matt Mahan',           party: 'D', desc: 'Mayor, San Jose',                                       s: { progressive: 15, taxServices: 20, transit: 30, environment: 30, yimby: 50, safetyHawk: 30 } },
-    { name: 'Chad Bianco',          party: 'R', desc: 'Riverside County Sheriff',                              s: { progressive: -65, taxServices: -50, transit: -30, environment: -40, yimby: -10, safetyHawk: 80 } },
-    { name: 'Steve Hilton',         party: 'R', desc: 'Small Business Owner / Commentator',                    s: { progressive: -55, taxServices: -50, transit: -30, environment: -30, yimby: 10, safetyHawk: 50 } },
-    // Non-viable third-party / fringe candidates (filtered out by default)
-    { name: 'Ramsey Robinson',      party: 'P&F', desc: 'School Social Worker', viable: false,                 s: { progressive: 80, taxServices: 70, transit: 50, environment: 70, yimby: 30, safetyHawk: -40 } },
-    { name: 'Tom Woodard',          party: 'L', desc: 'Retired CEO', viable: false,                            s: { progressive: -20, taxServices: -60, transit: 0, environment: 0, yimby: 30, safetyHawk: 0 } },
+    { name: 'Marguerite Okonkwo-Hale', party: 'D', desc: 'State Treasurer',                 s: { progressive: 55, taxServices: 55, environment: 60, yimby: 35, transit: 50, safetyHawk: -10 } },
+    { name: 'Desmond Varga',           party: 'R', desc: 'State Senator / Rancher',         s: { progressive: -55, taxServices: -55, environment: -45, yimby: -5, transit: -35, safetyHawk: 55 } },
+    { name: 'Rosalind Achterberg',     party: 'I', desc: 'Former Mayor of Port Sable',      s: { progressive: 5, taxServices: -10, environment: 25, yimby: 50, transit: 20, safetyHawk: 20 } },
+    { name: 'Tobias Lindqvist',        party: 'L', desc: 'Software Engineer', viable: false, s: { progressive: -10, taxServices: -80, environment: -20, yimby: 40, transit: -30, safetyHawk: -40 } },
+    { name: 'Priya Castellanos',       party: 'G', desc: 'Community Organizer', viable: false, s: { progressive: 85, taxServices: 75, environment: 95, yimby: 30, transit: 80, safetyHawk: -60 } },
   ],
 
-  // -------- LT GOVERNOR --------
-  ltgov: [
-    { name: 'Michael Tubbs',     party: 'D', desc: 'Anti-Poverty Non-Profit Director', s: { progressive: 65, taxServices: 60, transit: 50, environment: 60, yimby: 40, safetyHawk: -20 } },
-    { name: 'Janelle Kellman',   party: 'D', desc: 'Climate Risk Executive', s: { progressive: 50, taxServices: 50, transit: 60, environment: 80, yimby: 30, safetyHawk: 0 } },
-    { name: 'Fiona Ma',          party: 'D', desc: 'State Treasurer/CPA', s: { progressive: 30, taxServices: 30, transit: 40, environment: 40, yimby: 30, safetyHawk: 0 } },
-    { name: 'Tim Myers',         party: 'D', desc: 'Businessman/Musician', s: { progressive: 35, taxServices: 35, transit: 40, environment: 50, yimby: 30, safetyHawk: 0 } },
-    { name: 'Josh Fryday',       party: 'D', desc: 'Governor\'s Cabinet Member', s: { progressive: 40, taxServices: 40, transit: 40, environment: 50, yimby: 30, safetyHawk: 0 } },
-    { name: 'Oliver Ma',         party: 'D', desc: 'Civil Rights Lawyer', viable: false, s: { progressive: 55, taxServices: 50, transit: 40, environment: 50, yimby: 30, safetyHawk: -10 } },
-    { name: 'Jeyson Lopez',      party: 'D', desc: 'Customer Experience Consultant', viable: false, s: { progressive: 30, taxServices: 30, transit: 30, environment: 40, yimby: 20, safetyHawk: 0 } },
-    { name: 'Abdur Rahman Sikder', party: 'D', desc: 'Professor', viable: false, s: { progressive: 30, taxServices: 30, transit: 30, environment: 40, yimby: 20, safetyHawk: 0 } },
-    { name: 'Alice Stek',        party: 'P&F', desc: 'Physician/OBGYN', viable: false, s: { progressive: 75, taxServices: 60, transit: 40, environment: 60, yimby: 20, safetyHawk: -30 } },
-    { name: 'Ebie Lynch',        party: 'R', desc: 'Business Owner/Nurse', s: { progressive: -50, taxServices: -45, transit: -20, environment: -20, yimby: 0, safetyHawk: 40 } },
-    { name: 'Gloria Romero',     party: 'R', desc: 'Educator/Businesswoman', s: { progressive: -40, taxServices: -30, transit: -10, environment: -10, yimby: 10, safetyHawk: 30 } },
-    { name: 'David Collenberg',  party: 'R', desc: 'Farmer/Business Owner', viable: false, s: { progressive: -50, taxServices: -45, transit: -30, environment: -30, yimby: 0, safetyHawk: 40 } },
-    { name: 'David Fennell',     party: 'R', desc: 'Businessman', viable: false, s: { progressive: -50, taxServices: -50, transit: -30, environment: -30, yimby: 0, safetyHawk: 40 } },
-    { name: 'Skip Shelton',      party: 'R', desc: 'Defense Technology Executive', viable: false, s: { progressive: -50, taxServices: -40, transit: -20, environment: -20, yimby: 10, safetyHawk: 50 } },
-    { name: 'Rakesh Christian',  party: 'NPP', desc: 'Business Owner', viable: false, s: { progressive: 0, taxServices: 0, transit: 0, environment: 10, yimby: 10, safetyHawk: 0 } },
-    { name: 'Sean Collinson',    party: 'NPP', desc: 'Mediator', viable: false, s: { progressive: 5, taxServices: 0, transit: 10, environment: 20, yimby: 10, safetyHawk: 0 } },
+  // -------- STATE HOUSE 14 --------
+  hd14: [
+    { name: 'Ingrid Solheim',   party: 'D', desc: 'State Representative (incumbent)', s: { progressive: 45, taxServices: 45, environment: 50, yimby: 20, transit: 45, safetyHawk: 0 } },
+    { name: 'Walter Brannigan', party: 'R', desc: 'Small Business Owner',             s: { progressive: -45, taxServices: -50, environment: -30, yimby: 10, transit: -30, safetyHawk: 45 } },
   ],
 
-  // -------- SECRETARY OF STATE --------
-  sos: [
-    { name: 'Shirley N. Weber',  party: 'D', desc: 'CA Secretary of State (incumbent)', s: { progressive: 50, taxServices: 50, transit: 30, environment: 50, yimby: 20, safetyHawk: 0 } },
-    { name: 'Donald P. Wagner',  party: 'R', desc: 'Orange County Supervisor', s: { progressive: -50, taxServices: -45, transit: -20, environment: -20, yimby: 0, safetyHawk: 40 } },
-    { name: 'Michael Feinstein', party: 'G', desc: 'Electoral Reform Consultant', viable: false, s: { progressive: 70, taxServices: 50, transit: 60, environment: 80, yimby: 30, safetyHawk: -20 } },
-    { name: 'Gary N. Blenner',   party: 'G', desc: 'Teacher', viable: false, s: { progressive: 65, taxServices: 50, transit: 50, environment: 70, yimby: 20, safetyHawk: -20 } },
+  // -------- COUNTY SHERIFF (nonpartisan; one filer is not viable) --------
+  // Scores are 0 on axes a sheriff has no say over.
+  sheriff: [
+    { name: 'Leona Abernathy', party: '', desc: 'Sheriff (incumbent)',        s: { progressive: -20, taxServices: 0, environment: 0, yimby: 0, transit: 0, safetyHawk: 70 } },
+    { name: 'Rafael Quintero', party: '', desc: 'Police Captain, Harrowmere', s: { progressive: 30, taxServices: 10, environment: 0, yimby: 0, transit: 0, safetyHawk: -30 } },
+    { name: 'Dale Humphries',  party: '', desc: 'Retired Deputy', viable: false, s: { progressive: -10, taxServices: -10, environment: 0, yimby: 0, transit: 0, safetyHawk: 40 } },
   ],
 
-  // -------- CONTROLLER --------
-  controller: [
-    { name: 'Malia M. Cohen',  party: 'D', desc: 'State Controller (incumbent)', s: { progressive: 50, taxServices: 50, transit: 40, environment: 50, yimby: 30, safetyHawk: 0 } },
-    { name: 'Herb W. Morgan',  party: 'R', desc: 'Chief Investment Officer', s: { progressive: -50, taxServices: -50, transit: -20, environment: -20, yimby: 10, safetyHawk: 30 } },
-    { name: 'Meghann Adams',   party: 'P&F', desc: 'School Bus Driver', viable: false, s: { progressive: 75, taxServices: 60, transit: 60, environment: 60, yimby: 20, safetyHawk: -30 } },
+  // -------- COUNTY BOARD OF EDUCATION, SEAT B (nonpartisan) --------
+  boeB: [
+    { name: 'Cordelia Finch',  party: '', desc: 'Teacher / Parent',              s: { progressive: 45, taxServices: 50, environment: 0, yimby: 0, transit: 0, safetyHawk: 0 } },
+    { name: 'Marcus Oyelaran', party: '', desc: 'Charter School Administrator',  s: { progressive: -25, taxServices: -20, environment: 0, yimby: 0, transit: 0, safetyHawk: 0 } },
   ],
 
-  // -------- TREASURER --------
-  treasurer: [
-    { name: 'Eleni Kounalakis',  party: 'D', desc: 'Lieutenant Governor of California', s: { progressive: 35, taxServices: 35, transit: 40, environment: 50, yimby: 30, safetyHawk: 0 } },
-    { name: 'Anna M. Caballero', party: 'D', desc: 'CA State Senator', s: { progressive: 30, taxServices: 35, transit: 30, environment: 40, yimby: 25, safetyHawk: 0 } },
-    { name: 'Tony Vazquez',      party: 'D', desc: 'Member, State Board of Equalization', s: { progressive: 35, taxServices: 35, transit: 30, environment: 40, yimby: 25, safetyHawk: 0 } },
-    { name: 'Glenn Turner',      party: 'G', desc: '(Green)', viable: false, s: { progressive: 65, taxServices: 50, transit: 50, environment: 70, yimby: 20, safetyHawk: -20 } },
-    { name: 'Jennifer Hawks',    party: 'R', desc: 'Retired Businesswoman', s: { progressive: -50, taxServices: -50, transit: -20, environment: -20, yimby: 10, safetyHawk: 30 } },
-    { name: 'David Serpa',       party: 'R', desc: 'Businessman/Author', s: { progressive: -50, taxServices: -50, transit: -20, environment: -20, yimby: 0, safetyHawk: 40 } },
+  // -------- MAYOR OF HARROWMERE (nonpartisan, ranked choice) --------
+  mayor: [
+    { name: 'Henrietta Vance',  party: '', desc: 'Mayor (incumbent)',                  s: { progressive: 30, taxServices: 35, environment: 40, yimby: -30, transit: 30, safetyHawk: 10 } },
+    { name: 'Callum Drozd',     party: '', desc: 'City Councilmember, Ward 1',         s: { progressive: 40, taxServices: 30, environment: 55, yimby: 70, transit: 65, safetyHawk: -15 } },
+    { name: 'Aisha Rennick',    party: '', desc: 'Restaurant Owner',                   s: { progressive: -20, taxServices: -55, environment: -10, yimby: 30, transit: -20, safetyHawk: 30 } },
+    { name: 'Bertrand Loomis',  party: '', desc: 'Neighborhood Association President', s: { progressive: 0, taxServices: -10, environment: 35, yimby: -75, transit: -30, safetyHawk: 20 } },
   ],
 
-  // -------- ATTORNEY GENERAL --------
-  ag: [
-    { name: 'Rob Bonta',        party: 'D', desc: 'Attorney General (incumbent)', s: { progressive: 55, taxServices: 50, transit: 40, environment: 60, yimby: 30, safetyHawk: 0 } },
-    { name: 'Marjorie Mikels',  party: 'G', desc: 'Attorney/Justice Advocate', viable: false, s: { progressive: 70, taxServices: 50, transit: 40, environment: 70, yimby: 20, safetyHawk: -30 } },
-    { name: 'Michael E. Gates', party: 'R', desc: 'Deputy U.S. Attorney', s: { progressive: -50, taxServices: -40, transit: -20, environment: -20, yimby: 0, safetyHawk: 60 } },
-  ],
-
-  // -------- INSURANCE COMMISSIONER --------
-  insurance: [
-    { name: 'Steven Bradford',  party: 'D', desc: 'Education Boardmember (former state senator)', s: { progressive: 50, taxServices: 50, transit: 40, environment: 50, yimby: 30, safetyHawk: 0 } },
-    { name: 'Ben Allen',        party: 'D', desc: 'CA State Senator', s: { progressive: 50, taxServices: 50, transit: 50, environment: 70, yimby: 35, safetyHawk: 0 } },
-    { name: 'Jane Kim',         party: 'D', desc: 'Attorney/Consumer Advocate', s: { progressive: 60, taxServices: 50, transit: 60, environment: 50, yimby: 35, safetyHawk: -10 } },
-    { name: 'Patrick Wolff',    party: 'D', desc: 'Financial Analyst', viable: false, s: { progressive: 35, taxServices: 35, transit: 30, environment: 40, yimby: 25, safetyHawk: 0 } },
-    { name: 'Eduardo "Lalo" Vargas', party: 'P&F', desc: 'Science Teacher', viable: false, s: { progressive: 75, taxServices: 60, transit: 50, environment: 60, yimby: 20, safetyHawk: -30 } },
-    { name: 'Sean Lee',         party: 'R', desc: 'Financial Services Executive', s: { progressive: -45, taxServices: -45, transit: -20, environment: -20, yimby: 10, safetyHawk: 30 } },
-    { name: 'Robert P. Howell', party: 'R', desc: 'Cybersecurity CEO', s: { progressive: -45, taxServices: -45, transit: -20, environment: -20, yimby: 10, safetyHawk: 30 } },
-    { name: 'Merritt Farren',   party: 'R', desc: 'Consumer Advocate/Attorney', viable: false, s: { progressive: -35, taxServices: -30, transit: -10, environment: -10, yimby: 10, safetyHawk: 20 } },
-    { name: 'Stacy A. Korsgaden', party: 'R', desc: 'Licensed Insurance Agent', s: { progressive: -45, taxServices: -45, transit: -20, environment: -20, yimby: 10, safetyHawk: 30 } },
-    { name: 'Eric Thor Aarnio', party: 'R', desc: 'Contractor', viable: false, s: { progressive: -50, taxServices: -45, transit: -20, environment: -20, yimby: 0, safetyHawk: 30 } },
-    { name: 'Keith W. Davis',   party: 'AI', desc: 'Insurance Agent', viable: false, s: { progressive: -30, taxServices: -30, transit: -10, environment: -10, yimby: 10, safetyHawk: 20 } },
-  ],
-
-  // -------- BOARD OF EQUALIZATION 2nd District --------
-  boe2: [
-    { name: 'Sally J. Lieber',  party: 'D', desc: 'Member, State Board of Equalization (incumbent)', s: { progressive: 55, taxServices: 50, transit: 50, environment: 60, yimby: 25, safetyHawk: 0 } },
-    { name: 'John Pimentel',    party: 'D', desc: 'San Mateo CCD Trustee', s: { progressive: 35, taxServices: 35, transit: 40, environment: 40, yimby: 30, safetyHawk: 0 } },
-    { name: 'Bill Shireman',    party: 'R', desc: 'Taxpayer Advocate', s: { progressive: -25, taxServices: -45, transit: 10, environment: 30, yimby: 20, safetyHawk: 10 } },
-    { name: 'John W. Zaruka',   party: 'R', desc: 'Retired Hospitality Executive', viable: false, s: { progressive: -50, taxServices: -50, transit: -20, environment: -20, yimby: 0, safetyHawk: 30 } },
-    { name: 'Mark McComas',     party: 'R', desc: 'Small Business Advocate', viable: false, s: { progressive: -45, taxServices: -50, transit: -20, environment: -20, yimby: 10, safetyHawk: 30 } },
-    { name: 'J. Brett Marymee', party: 'R', desc: 'Small Business Owner', viable: false, s: { progressive: -45, taxServices: -50, transit: -20, environment: -20, yimby: 10, safetyHawk: 30 } },
-  ],
-
-  // -------- STATE SENATE 2 --------
-  ss2: [
-    { name: 'Damon Connolly', party: 'D', desc: 'CA State Assemblymember', s: { progressive: 50, taxServices: 50, transit: 60, environment: 70, yimby: 30, safetyHawk: 0 } },
-    { name: 'Tief Gibbs',     party: 'R', desc: 'Small Businesswoman', s: { progressive: -45, taxServices: -45, transit: -20, environment: -20, yimby: 10, safetyHawk: 30 } },
-    { name: 'Aaron Smith',    party: 'R', desc: 'School Trustee/Dad', s: { progressive: -45, taxServices: -45, transit: -20, environment: -20, yimby: 10, safetyHawk: 30 } },
-  ],
-
-  // -------- STATE ASSEMBLY 2 --------
-  ad2: [
-    { name: 'Chris Rogers',  party: 'D', desc: 'Assemblymember (incumbent)', s: { progressive: 50, taxServices: 50, transit: 60, environment: 70, yimby: 35, safetyHawk: 0 } },
-    { name: 'Michael Greer', party: 'R', desc: 'Retired Teacher', s: { progressive: -45, taxServices: -45, transit: -20, environment: -20, yimby: 10, safetyHawk: 30 } },
-  ],
-
-  // -------- STATE ASSEMBLY 4 (uncontested) --------
-  ad4: [
-    { name: 'Cecilia M. Aguiar-Curry', party: 'D', desc: 'State Assemblymember (only candidate)', s: { progressive: 35, taxServices: 40, transit: 40, environment: 60, yimby: 25, safetyHawk: 0 } },
-  ],
-
-  // -------- STATE ASSEMBLY 12 (open seat — Petaluma area) --------
-  ad12: [
-    { name: 'Eli Beckman',     party: 'D', desc: 'Larkspur Councilmember/Business Owner', s: { progressive: 35, taxServices: 35, transit: 50, environment: 50, yimby: 50, safetyHawk: 0 } },
-    { name: 'Holli Thier',     party: 'D', desc: 'Tiburon Councilmember/Environmental Attorney', s: { progressive: 45, taxServices: 45, transit: 60, environment: 80, yimby: 30, safetyHawk: 0 } },
-    { name: 'Jackie Elward',   party: 'D', desc: 'Rohnert Park Councilwoman/Educator', s: { progressive: 55, taxServices: 50, transit: 50, environment: 60, yimby: 30, safetyHawk: -10 } },
-    { name: 'Eric Lucan',      party: 'D', desc: 'Marin County Supervisor', s: { progressive: 30, taxServices: 35, transit: 50, environment: 60, yimby: 30, safetyHawk: 10 } },
-    { name: 'Steve Schwartz',  party: 'D', desc: 'Non-profit Executive/Farmer', s: { progressive: 35, taxServices: 35, transit: 40, environment: 70, yimby: 20, safetyHawk: 0 } },
-    { name: 'Eryn Cervantes',  party: 'R', desc: 'Correctional Counselor', s: { progressive: -45, taxServices: -45, transit: -20, environment: -20, yimby: 10, safetyHawk: 50 } },
-  ],
-
-  // -------- SUPT. PUBLIC INSTRUCTION (nonpartisan but ideologically varied) --------
-  suptpi: [
-    { name: 'Al Muratsuchi',          party: '', desc: 'Assemblymember/Classroom Educator', s: { progressive: 45, taxServices: 50, transit: 30, environment: 50, yimby: 30, safetyHawk: 0 } },
-    { name: 'Anthony Rendon',         party: '', desc: 'Democracy Advocate/Educator (former Assembly Speaker)', s: { progressive: 50, taxServices: 50, transit: 40, environment: 60, yimby: 30, safetyHawk: 0 } },
-    { name: 'Josh Newman',            party: '', desc: 'Educator/Strategic Advisor (former state senator)', s: { progressive: 35, taxServices: 40, transit: 40, environment: 50, yimby: 30, safetyHawk: 0 } },
-    { name: 'Frank Lara',             party: '', desc: 'Teacher/Union VP', s: { progressive: 65, taxServices: 60, transit: 40, environment: 60, yimby: 20, safetyHawk: -20 } },
-    { name: 'Ainye Long',             party: '', desc: 'Public School Teacher', viable: false, s: { progressive: 55, taxServices: 55, transit: 30, environment: 50, yimby: 20, safetyHawk: -10 } },
-    { name: 'Richard Barrera',        party: '', desc: 'State Superintendent Advisor', viable: false, s: { progressive: 50, taxServices: 50, transit: 30, environment: 50, yimby: 25, safetyHawk: -10 } },
-    { name: 'Wendy Castaneda Leal',   party: '', desc: 'School District Superintendent', viable: false, s: { progressive: 30, taxServices: 35, transit: 25, environment: 35, yimby: 20, safetyHawk: 0 } },
-    { name: 'Nichelle M. Henderson',  party: '', desc: 'College Trustee/Teacher', viable: false, s: { progressive: 40, taxServices: 40, transit: 30, environment: 40, yimby: 20, safetyHawk: 0 } },
-    { name: 'Gus Mattammal',          party: '', desc: 'Educator/Executive/Author', viable: false, s: { progressive: -10, taxServices: -10, transit: 0, environment: 0, yimby: 20, safetyHawk: 20 } },
-    { name: 'Sonja Shaw',             party: '', desc: 'School District President', s: { progressive: -55, taxServices: -40, transit: -20, environment: -30, yimby: 0, safetyHawk: 40 } },
-  ],
-
-  // -------- COUNTY SUPERVISOR D2 (Petaluma area) --------
-  // I have limited detailed positions; I'll note this and provide tentative placements based on
-  // public information. Voters should read candidate statements.
-  sup2: [
-    { name: 'Joanna Paun',    party: '', desc: 'Petaluma JT. Union HS School District Trustee, Area 5', s: { progressive: 40, taxServices: 40, transit: 50, environment: 60, yimby: 30, safetyHawk: 0 } },
-    { name: 'Sylvia Lemus',   party: '', desc: 'Councilmember/Businesswoman', s: { progressive: 40, taxServices: 35, transit: 40, environment: 50, yimby: 30, safetyHawk: 0 } },
-    { name: 'Shelina Moreda', party: '', desc: 'Professional Athlete/Farmer', s: { progressive: 15, taxServices: 10, transit: 20, environment: 50, yimby: 10, safetyHawk: 10 } },
-    { name: 'John E. King',   party: '', desc: 'Operating Engineer/Farmer', s: { progressive: 5, taxServices: 0, transit: 10, environment: 30, yimby: 10, safetyHawk: 10 } },
-  ],
-
-  // -------- COUNTY SUPERVISOR D4 --------
-  sup4: [
-    { name: 'Melanie Bagby',     party: '', desc: 'Business Owner (former Cloverdale mayor)', s: { progressive: 45, taxServices: 45, transit: 50, environment: 60, yimby: 25, safetyHawk: 0 } },
-    { name: 'Tom Schwedhelm',    party: '', desc: 'Small Business Owner (former Santa Rosa police chief)', s: { progressive: 15, taxServices: 20, transit: 30, environment: 30, yimby: 20, safetyHawk: 50 } },
-    { name: 'Todd Lands',        party: '', desc: 'Councilman/Small Businessman (Healdsburg)', s: { progressive: 30, taxServices: 30, transit: 35, environment: 45, yimby: 25, safetyHawk: 10 } },
+  // -------- CITY COUNCIL, WARD 3 (nonpartisan, vote for two) --------
+  ward3: [
+    { name: 'Nadia Whitcombe', party: '', desc: 'Councilmember (incumbent)',      s: { progressive: 35, taxServices: 35, environment: 45, yimby: 40, transit: 50, safetyHawk: -5 } },
+    { name: 'Oskar Petrakis',  party: '', desc: 'Transit Planner',                s: { progressive: 50, taxServices: 45, environment: 60, yimby: 75, transit: 80, safetyHawk: -20 } },
+    { name: 'Lucille Tamura',  party: '', desc: 'Retired Police Sergeant',        s: { progressive: -15, taxServices: -10, environment: 10, yimby: -20, transit: -10, safetyHawk: 65 } },
+    { name: 'Gideon Marsh',    party: '', desc: 'Hardware Store Owner',           s: { progressive: -30, taxServices: -50, environment: -15, yimby: 10, transit: -35, safetyHawk: 30 } },
+    { name: 'Felipe Arroyave', party: '', desc: 'Historic Preservation Advocate', s: { progressive: 20, taxServices: 15, environment: 50, yimby: -70, transit: 10, safetyHawk: 0 } },
   ],
 };
 
 // ==============================================================
 // CUSTOMIZE: UNCONTESTED constant
-// Seats with only one candidate filed — display with "(uncontested)"
-// and skip matching logic entirely.
+// Seats for which only ONE candidate filed — display with "(uncontested)"
+// and skip matching logic entirely. A race with several candidates of
+// whom only one is viable is NOT uncontested: keep it in CANDIDATES.
 // ==============================================================
 const UNCONTESTED = {
-  judge10:    { name: 'David Kim',          desc: 'Superior Court Commissioner — only candidate' },
-  csupt:      { name: 'Amie Carter',        desc: 'County Superintendent of Schools (incumbent) — only candidate' },
-  acttc:      { name: 'Amanda Ruch',        desc: 'Assistant Auditor-Controller — only candidate' },
-  clerk:      { name: 'Deva Marie Proto',   desc: 'County Clerk-Recorder-Assessor (incumbent) — only candidate' },
+  assessor: { name: 'Miriam Ostrander', desc: 'County Assessor (incumbent) — only candidate' },
+  clerk:    { name: 'Jonas Whitfield',  desc: 'Deputy County Clerk — only candidate' },
 };
 
 // ==============================================================
@@ -902,91 +823,125 @@ const UNCONTESTED = {
 // to a yes/no on this measure, set directQuestion to that exact
 // question text — the user's answer there will drive the recommendation.
 //
-// directQuestion: '' or null disables direct mapping (uses aggregate score)
-// yesProfile / noProfile: synthetic candidate-style profiles used when
-//   the user skipped the directQuestion (or when none was set)
+// Fields:
+//   id, title, summary: identification and a neutral description
+//   directQuestion: '' or null disables direct mapping (uses the profiles)
+//   directYesMeans: 'yes' (default) or 'no' — which way a YES answer to
+//     the directQuestion votes. Use 'no' when the measure repeals or
+//     blocks the thing the question supports.
+//   directNote: one line shown beside the direct answer on the card
+//   yesProfile / noProfile: synthetic candidate-style profiles over the
+//     axes in AXES, used when the user skipped the directQuestion (or
+//     when none was set), and to find supporting answers
+//   caseFor / caseAgainst: one or two neutral sentences each
+// With no direct answer and no signal from the profile, the card says
+// "no recommendation". Yes/no contests on people (judicial retention,
+// recalls) belong here too.
 // ==============================================================
 const MEASURES = [
   {
-    id: 'measureB',
-    title: 'Measure B — SMART Train Sales Tax Extension',
-    summary: 'Extends the existing ¼-cent SMART sales tax (currently set to expire in 2029) for another 30 years. Funds Sonoma-Marin Area Rail Transit train and bicycle/pedestrian pathway operations and expansion. ~$51M/year. Simple majority required.',
-    directQuestion: 'The SMART train should be expanded and continued.',
-    directNote: 'Measure B is the funding mechanism for SMART — your answer here directly drives this recommendation.',
-    yesProfile: { transit: 80, environment: 60, taxServices: 40, progressive: 0, yimby: 0, safetyHawk: 0 },
-    noProfile:  { transit: -80, environment: -60, taxServices: -40, progressive: 0, yimby: 0, safetyHawk: 0 },
-    caseFor:    'SMART connects North Bay communities, reduces 101 traffic, and supports climate goals. The tax already exists — this extends it.',
-    caseAgainst: 'Ridership has been below early projections; some argue funds would do more for buses or roads. This locks in the tax for 30 years.'
+    id: 'measureC',
+    title: 'Measure C — Light Rail Extension Sales Tax',
+    summary: 'Raises the Tessaly County sales tax by ¼ cent for 20 years to extend the light rail line from Harrowmere Central to Tessaly Regional Airport and to run trains more often. About $38 million a year. Needs a simple majority.',
+    directQuestion: 'The light rail line should be extended to the airport.',
+    directNote: 'Measure C pays for the airport extension, so your answer to this question decides the recommendation.',
+    yesProfile: { transit: 80, environment: 50, taxServices: 50 },
+    noProfile:  { transit: -80, environment: -50, taxServices: -50 },
+    caseFor:    'The extension would link the airport and the east side to downtown and take cars off Route 9. The county has matching state money that lapses without a local share.',
+    caseAgainst: 'Ridership on the existing line is below its early projections, and a sales tax falls hardest on lower incomes. Some argue the money would do more for buses.'
+  },
+  {
+    // A repeal: a YES on the question means a NO on the measure.
+    id: 'question2',
+    title: 'Question 2 — Repeal of the Restaurant Meals Tax',
+    summary: 'Repeals Harrowmere\'s 1% tax on restaurant meals, which raises about $4 million a year for street repair and the public library. A YES vote ends the tax. A NO vote keeps it.',
+    directQuestion: 'Harrowmere should keep its 1% tax on restaurant meals.',
+    directYesMeans: 'no',
+    directNote: 'Question 2 repeals this tax, so a YES to keeping it is a NO on the measure.',
+    yesProfile: { taxServices: -70, progressive: -20 },
+    noProfile:  { taxServices: 70, progressive: 20 },
+    caseFor:    'Restaurants run on thin margins, and neighboring towns charge no such tax. Repeal would lower the cost of eating out in Harrowmere.',
+    caseAgainst: 'The tax is small and visitors pay much of it. Repeal leaves a $4 million gap in street repair and library hours with no replacement named.'
+  },
+  {
+    // A yes/no contest on a person, with no direct question: the profiles decide.
+    id: 'retainStroud',
+    title: 'Judicial Retention — District Judge Eleanor Stroud',
+    summary: 'Shall Judge Eleanor Stroud of the Tessaly District Court be kept in office for another six-year term? Judge Stroud is known for releasing nonviolent defendants without cash bail and for sending drug cases to treatment court.',
+    directQuestion: '',
+    yesProfile: { safetyHawk: -60, progressive: 40 },
+    noProfile:  { safetyHawk: 60, progressive: -40 },
+    caseFor:    'The county bar association rates her well qualified, and her supporters credit treatment court with fewer repeat offenses.',
+    caseAgainst: 'The deputies\' union says her release decisions have put repeat offenders back on the street.'
   }
 ];
 
 // ==============================================================
 // CUSTOMIZE: RACE_GROUPS array
 // Ordered list of race sections to display in the results page.
-// Each group has a section title and a list of races. Each race
-// references a slate in CANDIDATES (or UNCONTESTED), specifies how
-// many top matches to show (n), and provides a meta string.
+// Each group has a section title and a list of races, in ballot order.
+// Each race:
+//   title: the office as the ballot prints it
+//   slate: a key in CANDIDATES, or 'uncontested:KEY' for UNCONTESTED
+//   n: how many top matches to show on screen (default 1)
+//   meta: one line on how this contest is decided (plurality, top-two,
+//         party primary, runoff threshold) and anything the voter
+//         should know about the field
+//   seats: for a vote-for-N contest, N. The card and the cheat sheet
+//          then recommend N names.
+//   ranked: true for a ranked-choice contest. The card and the cheat
+//          sheet then give an order, n deep (default 3).
+//   ballot: an id (or array of ids) from BALLOT_CHOICES when the race
+//          appears only on that ballot
 //
-// Use slate keys that match the keys in CANDIDATES. Use 'uncontested:KEY'
-// to reference UNCONTESTED entries.
-//
-// The {area.cd} / {area.ad} / {area.sup} placeholders in titles
-// are replaced with the actual district numbers from AREA.
+// {area.KEY} and {area.KEYOrd} in titles and slate keys are replaced
+// from AREA.
 // ==============================================================
 const RACE_GROUPS = [
   {
-    sectionKicker: 'Section I',
-    sectionTitle: 'Federal',
+    sectionTitle: 'State of Westmark',
     races: [
-      { title: 'U.S. House of Representatives, {area.cd}{area.cdOrd} District', slate: 'cd{area.cd}', n: 1,
-        meta: 'Top-two primary — the top two finishers, regardless of party, advance to November.' },
+      { title: 'Governor', slate: 'governor', n: 2,
+        meta: 'Whoever gets the most votes wins. Five candidates; the top two matches are shown.' },
+      { title: 'State Representative, {area.hd}{area.hdOrd} District', slate: 'hd{area.hd}', n: 1,
+        meta: 'Whoever gets the most votes wins.' },
     ]
   },
   {
-    sectionKicker: 'Section II',
-    sectionTitle: 'Statewide Offices',
+    sectionTitle: 'Tessaly County',
     races: [
-      { title: 'Governor', slate: 'governor', n: 3, meta: 'Top-two primary. Crowded field — top picks shown.' },
-      { title: 'Lieutenant Governor', slate: 'ltgov', n: 2, meta: 'Top-two primary.' },
-      { title: 'Secretary of State', slate: 'sos', n: 1, meta: 'Top-two primary.' },
-      { title: 'Controller', slate: 'controller', n: 1, meta: 'Top-two primary.' },
-      { title: 'Treasurer', slate: 'treasurer', n: 2, meta: 'Top-two primary. Open seat (Ma is running for Lt. Gov.).' },
-      { title: 'Attorney General', slate: 'ag', n: 1, meta: 'Top-two primary.' },
-      { title: 'Insurance Commissioner', slate: 'insurance', n: 2, meta: 'Top-two primary. Open seat — large field.' },
-      { title: 'Member, State Board of Equalization, 2nd District', slate: 'boe2', n: 2, meta: 'Top-two primary.' },
-      { title: 'State Senator, 2nd District', slate: 'ss2', n: 1, meta: 'Top-two primary.' },
-      { title: 'Member of the State Assembly, {area.ad}{area.adOrd} District', slate: 'ad{area.ad}', n: 2,
-        meta: 'Open seat — competitive field of mostly Democrats.' },
+      { title: 'County Sheriff', slate: 'sheriff', n: 1,
+        meta: 'Nonpartisan. Whoever gets the most votes wins.' },
+      { title: 'County Assessor', slate: 'uncontested:assessor' },
+      { title: 'County Clerk', slate: 'uncontested:clerk' },
+      { title: 'County Board of Education, Seat B', slate: 'boeB', n: 1,
+        meta: 'Nonpartisan. Public data is limited for this race, so please read each candidate\'s statement.' },
     ]
   },
   {
-    sectionKicker: 'Section III',
-    sectionTitle: 'Nonpartisan State',
+    sectionTitle: 'City of Harrowmere',
     races: [
-      { title: 'Superintendent of Public Instruction', slate: 'suptpi', n: 3, meta: 'Open seat — Tony Thurmond is running for Governor.' },
-      { title: 'Judge of the Superior Court, Office #10', slate: 'uncontested:judge10' },
-      { title: 'County Superintendent of Schools', slate: 'uncontested:csupt' },
-    ]
-  },
-  {
-    sectionKicker: 'Section IV',
-    sectionTitle: 'County',
-    races: [
-      { title: 'County Supervisor, {area.sup}{area.supOrd} District', slate: 'sup{area.sup}', n: 2,
-        meta: 'Nonpartisan. Note: public data is limited for these local races — please read each candidate\'s statement.' },
-      { title: 'Auditor-Controller-Treasurer-Tax Collector', slate: 'uncontested:acttc' },
-      { title: 'County Clerk-Recorder-Assessor', slate: 'uncontested:clerk' },
+      { title: 'Mayor', slate: 'mayor', ranked: true, n: 3,
+        meta: 'Nonpartisan, ranked choice. Rank up to three candidates in order.' },
+      { title: 'City Council, Ward {area.ward}', slate: 'ward{area.ward}', seats: 2,
+        meta: 'Nonpartisan. Vote for two; the two with the most votes win.' },
     ]
   },
 ];
 
 //==============================================================
+// ENGINE — everything below works from the CUSTOMIZE blocks above.
+// Nothing here names an axis, a place, a party or an office.
+//==============================================================
+
+//==============================================================
 // HELPERS
 //==============================================================
+const AXIS_NAMES = Object.keys(AXES);
 
 // Convert a number to ordinal suffix: 1→st, 2→nd, 11→th, 12→th, 21→st, etc.
 function ord(n) {
-  if (n >= 11 && n <= 13) return 'th';
+  if (n % 100 >= 11 && n % 100 <= 13) return 'th';
   switch (n % 10) {
     case 1: return 'st';
     case 2: return 'nd';
@@ -995,16 +950,108 @@ function ord(n) {
   }
 }
 
-// Expand {area.X} placeholders in titles/slate keys.
-// Supports: {area.cd}, {area.cdOrd}, {area.ad}, {area.adOrd}, {area.sup}, {area.supOrd}, {area.label}, {area.id}
+// Expand {area.KEY} placeholders in titles/slate keys with AREA[KEY].
+// {area.KEYOrd} gives the ordinal suffix of a numeric AREA[KEY] (2 → nd).
 function expand(template, area) {
   if (!template) return template;
   return template.replace(/\{area\.(\w+)\}/g, (m, key) => {
-    if (key === 'cdOrd') return ord(area.cd);
-    if (key === 'adOrd') return ord(area.ad);
-    if (key === 'supOrd') return ord(area.sup);
-    return area[key] !== undefined ? area[key] : m;
+    if (area[key] !== undefined) return area[key];
+    if (key.endsWith('Ord') && typeof area[key.slice(0, -3)] === 'number') return ord(area[key.slice(0, -3)]);
+    return m;
   });
+}
+
+function escapeHtml(s) {
+  return String(s).replace(/[&<>"']/g, c => ({
+    '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'
+  }[c]));
+}
+
+function partyLabel(p) {
+  return PARTIES[p] || p;
+}
+
+function zeroScores() {
+  const s = {};
+  AXIS_NAMES.forEach(k => { s[k] = 0; });
+  return s;
+}
+
+function asList(x) {
+  return x === undefined || x === null ? [] : (Array.isArray(x) ? x : [x]);
+}
+
+// Races on the voter's ballot: a race marked `ballot` appears only when
+// the voter chose that ballot on the welcome screen.
+function racesFor(group) {
+  return group.races.filter(r => !r.ballot || asList(r.ballot).includes(state.ballot));
+}
+
+//==============================================================
+// SETUP CHECK (authoring aid)
+// Returns { errors, notes }. Errors are shown on the welcome screen
+// and must be fixed before the quiz is shared; scripts/simulate.js
+// prints both.
+//==============================================================
+function checkConfig() {
+  const errors = [], notes = [];
+  const declared = new Set(AXIS_NAMES);
+  const undeclared = (obj, where) => Object.keys(obj || {}).forEach(k => {
+    if (!declared.has(k)) errors.push(`${where} uses the axis "${k}", which AXES does not declare. It takes no part in matching.`);
+  });
+
+  QUESTIONS.forEach((q, i) => {
+    undeclared(q.d, `Question ${i + 1}`);
+    if (!q.d || !Object.keys(q.d).length) errors.push(`Question ${i + 1} has no deltas, so answering it changes nothing.`);
+  });
+  AXIS_NAMES.forEach(k => {
+    const up = QUESTIONS.some(q => q.d && q.d[k] > 0), down = QUESTIONS.some(q => q.d && q.d[k] < 0);
+    if (!up && !down) errors.push(`No question moves the axis "${k}", so no voter can be scored on it.`);
+    else if (!(up && down)) notes.push(`Every question on the axis "${k}" pushes the same way on a YES. Add one that pushes the other way.`);
+  });
+
+  Object.keys(CANDIDATES).forEach(key => {
+    CANDIDATES[key].forEach(c => {
+      undeclared(c.s, `${c.name} (${key})`);
+      if (c.viable !== false) AXIS_NAMES.forEach(k => {
+        if (!c.s || c.s[k] === undefined) notes.push(`${c.name} (${key}) has no score on "${k}"; it counts as 0.`);
+      });
+    });
+  });
+
+  MEASURES.forEach(m => {
+    undeclared(m.yesProfile, `${m.title} (yesProfile)`);
+    undeclared(m.noProfile, `${m.title} (noProfile)`);
+    if (m.directQuestion && !QUESTIONS.some(q => q.q === m.directQuestion))
+      errors.push(`${m.title}: directQuestion matches no question. It must repeat one question's text exactly.`);
+    if (!m.directQuestion && !Object.keys(m.yesProfile || {}).length)
+      errors.push(`${m.title} has neither a directQuestion nor a yesProfile, so it can never get a recommendation.`);
+  });
+
+  const ballotIds = new Set(BALLOT_CHOICES.map(b => b.id));
+  const used = new Set();
+  RACE_GROUPS.forEach(group => group.races.forEach(race => {
+    const title = expand(race.title, AREA), ref = expand(race.slate, AREA);
+    if (ref.startsWith('uncontested:')) {
+      if (!UNCONTESTED[ref.split(':')[1]]) errors.push(`${title}: UNCONTESTED has no entry "${ref.split(':')[1]}".`);
+    } else if (!CANDIDATES[ref] || !CANDIDATES[ref].length) {
+      errors.push(`${title}: CANDIDATES has no slate "${ref}".`);
+    } else {
+      used.add(ref);
+      const viable = CANDIDATES[ref].filter(c => c.viable !== false);
+      if (viable.length > 1 && !AXIS_NAMES.some(k => new Set(viable.map(c => (c.s && c.s[k]) || 0)).size > 1))
+        errors.push(`${title}: the viable candidates have identical scores on every axis, so the quiz cannot tell them apart.`);
+    }
+    asList(race.ballot).forEach(id => {
+      if (!ballotIds.has(id)) errors.push(`${title}: ballot "${id}" is not listed in BALLOT_CHOICES.`);
+    });
+  }));
+  AXIS_NAMES.forEach(k => {
+    const splits = [...used].some(ref => new Set(CANDIDATES[ref].filter(c => c.viable !== false).map(c => (c.s && c.s[k]) || 0)).size > 1);
+    const inMeasure = MEASURES.some(m => (m.yesProfile && m.yesProfile[k]) || (m.noProfile && m.noProfile[k]));
+    if (!splits && !inMeasure) notes.push(`No displayed race or measure turns on the axis "${k}". Drop it, or check the scores.`);
+  });
+  return { errors, notes };
 }
 
 //==============================================================
@@ -1012,13 +1059,16 @@ function expand(template, area) {
 //==============================================================
 const state = {
   screen: 'welcome',
-  area: AREA,  // hardcoded — Petaluma only
+  area: AREA,
+  ballot: null,     // id from BALLOT_CHOICES, when the voter must choose a ballot
   qIndex: 0,
   answers: [],
-  scores: { progressive: 0, taxServices: 0, transit: 0, environment: 0, yimby: 0, safetyHawk: 0 }
+  scores: zeroScores(),
+  notice: ''
 };
 
 const app = document.getElementById('app');
+document.title = `${AREA.label} Voter Quiz — ${ELECTION_LABEL}`;
 
 //==============================================================
 // RENDER
@@ -1032,16 +1082,28 @@ function render() {
 }
 
 function renderWelcome() {
+  const problems = checkConfig().errors;
+  const problemsHtml = problems.length ? `
+      <div class="disclaimer" style="text-align:left; margin-bottom: 28px;">
+        <strong>Quiz setup problems — fix these before sharing.</strong>
+        <ul style="margin: 8px 0 0 18px;">${problems.map(p => `<li>${escapeHtml(p)}</li>`).join('')}</ul>
+      </div>` : '';
+  const beginHtml = BALLOT_CHOICES.length ? `
+      <p class="meta"><strong>Which ballot will you vote?</strong></p>
+      ${BALLOT_CHOICES.map(b => `<button class="btn" style="margin: 4px;" onclick="startQuiz('${escapeHtml(b.id)}')">${escapeHtml(b.label)} →</button>`).join('')}
+    ` : '<button class="btn btn-large" onclick="startQuiz()">Begin →</button>';
+
   app.innerHTML = `
     <div class="masthead">
       <div class="kicker">${escapeHtml(AREA.label)} Voter Quiz</div>
       <div class="date">${escapeHtml(ELECTION_DATE_LONG)}</div>
     </div>
     <div class="welcome">
+      ${problemsHtml}
       <h1>How will <em>${escapeHtml(AREA.label)}</em><br>vote?</h1>
       <p class="lede">${QUESTIONS.length} quick questions on specific policy issues. We'll match your answers to the candidates and ballot measures on ${escapeHtml(AREA.label)}'s ballot.</p>
       <div class="meta">~${Math.max(2, Math.round(QUESTIONS.length / 8))} minutes &nbsp;·&nbsp; <strong>${QUESTIONS.length} questions</strong> &nbsp;·&nbsp; Anonymous</div>
-      <button class="btn btn-large" onclick="startQuiz()">Begin →</button>
+      ${beginHtml}
       <div class="ornament">❦ ❦ ❦</div>
       <p style="font-size: 13px; color: var(--ink-soft); max-width: 480px; margin: 0 auto; line-height: 1.5;">
         Recommendations are matches based on your answers and publicly available information about each candidate. They're a starting point, not a substitute for reading candidate statements in your official voter guide. <em>Built for ${escapeHtml(AREA.label)} voters (${escapeHtml(AREA.meta)}). Voters in other areas can take it but should verify their actual ballot.</em>
@@ -1055,24 +1117,6 @@ function renderQuiz() {
   const total = QUESTIONS.length;
   const pct = Math.round((state.qIndex / total) * 100);
 
-  let answersHtml;
-  if (q.type === 'choice') {
-    answersHtml = `
-      <div class="answer-grid single">
-        ${q.options.map((opt, i) => `
-          <button class="answer-btn choice" onclick="answer(${i})">${opt.label}</button>
-        `).join('')}
-      </div>
-    `;
-  } else {
-    answersHtml = `
-      <div class="answer-grid">
-        <button class="answer-btn yes" onclick="answer('yes')">Yes</button>
-        <button class="answer-btn no" onclick="answer('no')">No</button>
-      </div>
-    `;
-  }
-
   app.innerHTML = `
     <div class="masthead">
       <div class="kicker">${escapeHtml(AREA.label)} Voter Quiz</div>
@@ -1084,9 +1128,12 @@ function renderQuiz() {
       <span>${pct}%</span>
     </div>
     <div class="quiz-card">
-      <div class="quiz-category">${q.c}</div>
-      <div class="quiz-question">${q.q}</div>
-      ${answersHtml}
+      <div class="quiz-category">${escapeHtml(q.c)}</div>
+      <div class="quiz-question">${escapeHtml(q.q)}</div>
+      <div class="answer-grid">
+        <button class="answer-btn yes" onclick="answer('yes')">Yes</button>
+        <button class="answer-btn no" onclick="answer('no')">No</button>
+      </div>
       <div class="quiz-nav">
         ${state.qIndex > 0
           ? '<button class="skip-link" onclick="goBack()">← Previous</button>'
@@ -1100,12 +1147,14 @@ function renderQuiz() {
 //==============================================================
 // QUIZ LOGIC
 //==============================================================
-function startQuiz() {
+function startQuiz(ballot) {
   state.area = AREA;
+  state.ballot = ballot || null;
   state.screen = 'quiz';
   state.qIndex = 0;
   state.answers = [];
-  state.scores = { progressive: 0, taxServices: 0, transit: 0, environment: 0, yimby: 0, safetyHawk: 0 };
+  state.scores = zeroScores();
+  state.notice = '';
   render();
 }
 
@@ -1113,13 +1162,8 @@ function answer(value) {
   const q = QUESTIONS[state.qIndex];
   if (value === 'skip') {
     state.answers.push({ q: state.qIndex, value: null });
-  } else if (q.type === 'choice') {
-    const opt = q.options[value];
-    applyDelta(opt.d, 1);
-    state.answers.push({ q: state.qIndex, value });
   } else {
-    const sign = (value === 'yes') ? 1 : -1;
-    applyDelta(q.d, sign);
+    applyDelta(q.d, value === 'yes' ? 1 : -1);
     state.answers.push({ q: state.qIndex, value });
   }
   state.qIndex++;
@@ -1134,13 +1178,7 @@ function goBack() {
   // undo last answer's score impact
   const last = state.answers[state.answers.length - 1];
   if (last && last.value !== null) {
-    const q = QUESTIONS[last.q];
-    if (q.type === 'choice') {
-      applyDelta(q.options[last.value].d, -1);
-    } else {
-      const sign = (last.value === 'yes') ? -1 : 1; // reverse
-      applyDelta(q.d, sign);
-    }
+    applyDelta(QUESTIONS[last.q].d, last.value === 'yes' ? -1 : 1);
   }
   state.answers.pop();
   state.qIndex--;
@@ -1150,8 +1188,17 @@ function goBack() {
 function applyDelta(d, sign) {
   if (!d) return;
   Object.keys(d).forEach(k => {
-    state.scores[k] = (state.scores[k] || 0) + (d[k] * sign);
+    if (k in state.scores) state.scores[k] += d[k] * sign;
   });
+}
+
+function answeredCount() {
+  return state.answers.filter(a => a.value !== null).length;
+}
+
+// Below MIN_ANSWERS the quiz makes no recommendation at all.
+function enoughAnswers() {
+  return answeredCount() >= MIN_ANSWERS;
 }
 
 //==============================================================
@@ -1161,34 +1208,30 @@ function applyDelta(d, sign) {
 // based on the current QUESTIONS array. Used to normalize user
 // scores against the candidate score scale (~-100 to +100).
 const USER_AXIS_MAX = (function() {
-  const axes = ['progressive', 'taxServices', 'transit', 'environment', 'yimby', 'safetyHawk'];
   const max = {};
-  axes.forEach(axis => {
+  AXIS_NAMES.forEach(axis => {
     let total = 0;
-    QUESTIONS.forEach(q => {
-      if (q.type === 'choice') {
-        total += Math.max(...q.options.map(o => Math.abs((o.d && o.d[axis]) || 0)));
-      } else {
-        total += Math.abs((q.d && q.d[axis]) || 0);
-      }
-    });
+    QUESTIONS.forEach(q => { total += Math.abs((q.d && q.d[axis]) || 0); });
     max[axis] = Math.max(1, total);  // avoid divide-by-zero
   });
   return max;
 })();
 
+// The voter's position on one axis, about -1 to +1.
+function userNorm(userScores, axis) {
+  return (userScores[axis] || 0) / USER_AXIS_MAX[axis];
+}
+
 function distance(userScores, cand) {
   // Normalize both sides to a comparable [-1, +1] scale so the
   // matching isn't biased toward moderate candidates just because
   // the question pool produces lower-magnitude user scores.
-  const weights = { progressive: 1.5, taxServices: 0.8, environment: 0.9, yimby: 0.7, transit: 0.6, safetyHawk: 0.8 };
   let total = 0, count = 0;
-  Object.keys(weights).forEach(k => {
-    const userN = (userScores[k] || 0) / USER_AXIS_MAX[k];   // ~-1 to +1
-    const candN = (cand.s[k] || 0) / 100;                    // ~-1 to +1
-    const diff = userN - candN;
-    total += weights[k] * diff * diff;
-    count += weights[k];
+  AXIS_NAMES.forEach(k => {
+    const w = AXES[k].weight || 1;
+    const diff = userNorm(userScores, k) - ((cand.s && cand.s[k]) || 0) / 100;
+    total += w * diff * diff;
+    count += w;
   });
   return Math.sqrt(total / count);
 }
@@ -1203,10 +1246,37 @@ function rank(slate) {
   return scored;
 }
 
+// A race, ranked: the matched candidates in order, and the candidates
+// left out of matching because they are marked viable: false.
 function pickFor(slateKey) {
   const slate = CANDIDATES[slateKey];
   if (!slate || !slate.length) return null;
-  return rank(slate);
+  const ranked = rank(slate);
+  const excluded = slate.filter(c => !ranked.some(r => r.c === c));
+  return { ranked, excluded };
+}
+
+// How many names a race recommends: its seats (vote-for-N), or its
+// ranking depth where the voter ranks candidates, or one.
+function picksWanted(race, available) {
+  const want = race.ranked ? (race.n || 3) : (race.seats || 1);
+  return Math.min(want, available);
+}
+
+// A measure's recommendation: 'yes', 'no', or null when the voter gave
+// no signal. A direct answer wins; the profile is the fallback.
+function measureVote(m) {
+  const direct = m.directQuestion ? getDirectAnswer(m.directQuestion) : { idx: -1, value: null };
+  if (direct.value !== null) {
+    const agrees = (direct.value === 'yes');
+    const yesMeansYes = (m.directYesMeans || 'yes') === 'yes';
+    return { vote: (agrees === yesMeansYes) ? 'yes' : 'no', isDirect: true, direct };
+  }
+  let dot = 0;
+  Object.keys(m.yesProfile || {}).forEach(k => {
+    if (k in AXES) dot += userNorm(state.scores, k) * m.yesProfile[k];
+  });
+  return { vote: dot > 0 ? 'yes' : (dot < 0 ? 'no' : null), isDirect: false, direct };
 }
 
 //==============================================================
@@ -1219,28 +1289,16 @@ function pickFor(slateKey) {
 function answerAlignment(answer, candProfile) {
   if (!answer || answer.value === null) return 0;
   const q = QUESTIONS[answer.q];
-  let deltas = {};
-  if (q.type === 'choice') {
-    deltas = (q.options[answer.value] && q.options[answer.value].d) || {};
-  } else {
-    const sign = (answer.value === 'yes') ? 1 : -1;
-    Object.keys(q.d || {}).forEach(k => { deltas[k] = q.d[k] * sign; });
-  }
+  const sign = (answer.value === 'yes') ? 1 : -1;
   let score = 0;
-  Object.keys(deltas).forEach(k => {
-    score += (deltas[k] || 0) * (candProfile.s[k] || 0);
+  Object.keys(q.d || {}).forEach(k => {
+    score += q.d[k] * sign * ((candProfile.s && candProfile.s[k]) || 0);
   });
   return score;
 }
 
 function topReasonsFor(candProfile, n = 3) {
   const scored = state.answers
-    .filter(a => {
-      // Exclude anchor questions (e.g., "How would you describe yourself politically?")
-      // from the reasons display — they score, but they're not "reasons."
-      const q = QUESTIONS[a.q];
-      return !(q && q.anchor);
-    })
     .map(a => ({ answer: a, score: answerAlignment(a, candProfile) }))
     .filter(x => x.score > 0);
   scored.sort((a, b) => b.score - a.score);
@@ -1250,23 +1308,13 @@ function topReasonsFor(candProfile, n = 3) {
 function reasonHtml(answer, note) {
   const q = QUESTIONS[answer.q];
   const noteHtml = note ? `<span class="reason-sub">${escapeHtml(note)}</span>` : '';
-  if (q.type === 'choice') {
-    const opt = q.options[answer.value];
-    return `
-      <div class="reason">
-        <span class="reason-badge choice">You chose</span>
-        <span class="reason-text">${escapeHtml(opt.label)}<span class="reason-sub">${escapeHtml(q.q)}</span></span>
-      </div>
-    `;
-  } else {
-    const yes = answer.value === 'yes';
-    return `
-      <div class="reason">
-        <span class="reason-badge ${yes ? 'yes' : 'no'}">${yes ? 'Yes' : 'No'}</span>
-        <span class="reason-text">${escapeHtml(q.q)}${noteHtml}</span>
-      </div>
-    `;
-  }
+  const yes = answer.value === 'yes';
+  return `
+    <div class="reason">
+      <span class="reason-badge ${yes ? 'yes' : 'no'}">${yes ? 'Yes' : 'No'}</span>
+      <span class="reason-text">${escapeHtml(q.q)}${noteHtml}</span>
+    </div>
+  `;
 }
 
 function reasonsBlock(candProfile, n = 3, label = 'Why this match') {
@@ -1277,19 +1325,13 @@ function reasonsBlock(candProfile, n = 3, label = 'Why this match') {
   return `
     <div class="reasons">
       <div class="reasons-label">${label}</div>
-      ${reasons.map(reasonHtml).join('')}
+      ${reasons.map(a => reasonHtml(a)).join('')}
     </div>
   `;
 }
 
-function escapeHtml(s) {
-  return String(s).replace(/[&<>"']/g, c => ({
-    '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'
-  }[c]));
-}
-
 // Find the user's direct answer to a specific question by its text.
-// Returns 'yes', 'no', a choice index, or null if skipped/not found.
+// Returns 'yes', 'no', or null if skipped/not found.
 function getDirectAnswer(questionText) {
   const idx = QUESTIONS.findIndex(q => q.q === questionText);
   if (idx < 0) return { idx: -1, value: null };
@@ -1297,50 +1339,19 @@ function getDirectAnswer(questionText) {
   return { idx, value: ans && ans.value !== null ? ans.value : null };
 }
 
-// Plaintext version for download
-function reasonText(answer) {
-  const q = QUESTIONS[answer.q];
-  if (q.type === 'choice') {
-    return `  • You chose "${q.options[answer.value].label}" — ${q.q}`;
-  } else {
-    const yes = answer.value === 'yes';
-    return `  • ${yes ? 'Yes' : 'No '} — ${q.q}`;
-  }
-}
-
 //==============================================================
-// PROFILE BLURB
+// PROFILE BLURB — built from the high/low wording in AXES
 //==============================================================
 function profileBlurb() {
-  const s = state.scores;
-  const p = s.progressive;
-  const env = s.environment;
-  const yim = s.yimby;
-  const haw = s.safetyHawk;
-  const tax = s.taxServices;
-
-  let lean;
-  if (p >= 60) lean = 'strongly progressive';
-  else if (p >= 25) lean = 'progressive-leaning';
-  else if (p >= 5) lean = 'moderate liberal';
-  else if (p >= -10) lean = 'centrist';
-  else if (p >= -30) lean = 'moderate conservative';
-  else lean = 'conservative-leaning';
-
-  const traits = [];
-  if (env >= 25) traits.push('environmentally focused');
-  else if (env <= -10) traits.push('skeptical of environmental regulation');
-  if (yim >= 25) traits.push('pro-housing');
-  else if (yim <= -10) traits.push('protective of existing neighborhoods');
-  if (haw >= 20) traits.push('strong on policing');
-  else if (haw <= -15) traits.push('reform-minded on public safety');
-  if (tax >= 25) traits.push('supportive of public investment');
-  else if (tax <= -15) traits.push('fiscally cautious');
-
-  const traitStr = traits.length
-    ? ' — and ' + traits.join(', ')
-    : '';
-  return `Your answers suggest you're <strong>${lean}</strong>${traitStr}.`;
+  const leans = AXIS_NAMES
+    .map(k => ({ k, n: userNorm(state.scores, k) }))
+    .filter(x => Math.abs(x.n) >= 0.25 && AXES[x.k][x.n > 0 ? 'high' : 'low'])
+    .sort((a, b) => Math.abs(b.n) * (AXES[b.k].weight || 1) - Math.abs(a.n) * (AXES[a.k].weight || 1))
+    .slice(0, 4)
+    .map(x => AXES[x.k][x.n > 0 ? 'high' : 'low']);
+  if (!leans.length) return `Your answers don't lean strongly in any one direction.`;
+  const rest = leans.slice(1);
+  return `Your answers suggest you're <strong>${escapeHtml(leans[0])}</strong>${rest.length ? ' — and ' + escapeHtml(rest.join(', ')) : ''}.`;
 }
 
 //==============================================================
@@ -1348,27 +1359,51 @@ function profileBlurb() {
 //==============================================================
 function renderResults() {
   const area = state.area;
+  const ballotLabel = state.ballot ? (BALLOT_CHOICES.find(b => b.id === state.ballot) || {}).label : '';
+  const masthead = `
+    <div class="masthead">
+      <div class="kicker">Your Voter Quiz Results</div>
+      <div class="date">${escapeHtml(area.label)} · ${escapeHtml(ELECTION_LABEL)}${ballotLabel ? ' · ' + escapeHtml(ballotLabel) : ''}</div>
+    </div>`;
+
+  if (!enoughAnswers()) {
+    app.innerHTML = `
+      ${masthead}
+      <div class="results-screen">
+        <h1>Not enough <em>answers</em><br>to match you.</h1>
+        <p class="results-summary">You answered ${answeredCount()} of ${QUESTIONS.length} questions. A recommendation needs at least ${MIN_ANSWERS}, so this quiz is making none. Skipping is fine for questions you have no view on; answer the ones you do.</p>
+        <div class="footer-actions">
+          <button class="btn" onclick="restart()">Take it again</button>
+        </div>
+      </div>
+    `;
+    return;
+  }
 
   // Render race groups from RACE_GROUPS config
+  let sections = 0;
   const groupsHtml = RACE_GROUPS.map(group => {
-    const racesHtml = group.races.map(race => {
+    const races = racesFor(group);
+    if (!races.length) return '';
+    sections++;
+    const racesHtml = races.map(race => {
       const title = expand(race.title, area);
       const slateRef = expand(race.slate, area);
       // Uncontested seats use 'uncontested:KEY' references
       if (slateRef.startsWith('uncontested:')) {
-        const key = slateRef.split(':')[1];
-        return renderUncontested(title, UNCONTESTED[key]);
+        const info = UNCONTESTED[slateRef.split(':')[1]];
+        return info ? renderUncontested(title, info) : '';
       }
       // Otherwise look up the candidate slate
-      const ranked = pickFor(slateRef);
-      if (!ranked) {
+      const picked = pickFor(slateRef);
+      if (!picked) {
         return `<div class="race"><div class="race-title">${escapeHtml(title)}</div><div class="race-meta">No candidates configured for this race.</div></div>`;
       }
-      return renderRace(title, race.meta || '', ranked, race.n || 1);
+      return renderRace(title, race, picked);
     }).join('');
     return `
       <div class="section-header">
-        <div class="section-kicker">${escapeHtml(group.sectionKicker)}</div>
+        <div class="section-kicker">Section ${romanNumeral(sections)}</div>
         <h2>${escapeHtml(group.sectionTitle)}</h2>
       </div>
       ${racesHtml}
@@ -1378,17 +1413,14 @@ function renderResults() {
   // Render measures (each may have direct-question mapping)
   const measuresHtml = MEASURES.length === 0 ? '' : `
     <div class="section-header">
-      <div class="section-kicker">Section ${romanNumeral(RACE_GROUPS.length + 1)}</div>
+      <div class="section-kicker">Section ${romanNumeral(sections + 1)}</div>
       <h2>Ballot Measure${MEASURES.length > 1 ? 's' : ''}</h2>
     </div>
     ${MEASURES.map(renderMeasure).join('')}
   `;
 
-  let html = `
-    <div class="masthead">
-      <div class="kicker">Your Voter Quiz Results</div>
-      <div class="date">${escapeHtml(area.label)} · ${ELECTION_LABEL}</div>
-    </div>
+  app.innerHTML = `
+    ${masthead}
 
     <div class="results-screen">
       <h1>Your <em>ballot</em>,<br>at a glance.</h1>
@@ -1408,34 +1440,39 @@ function renderResults() {
 
       <div class="footer-actions">
         <button class="btn" onclick="restart()">Take it again</button>
-        <button class="btn-ghost" onclick="copyLink()">Share this quiz</button>
+        <button class="btn-ghost" onclick="shareQuiz()">Share this quiz</button>
         <button class="btn-ghost" onclick="downloadResults()">Download results</button>
       </div>
+      <div id="notice" class="disclaimer" style="margin-top: 16px;${state.notice ? '' : ' display: none;'}">${state.notice}</div>
     </div>
   `;
-
-  app.innerHTML = html;
 }
 
 // Render a single ballot measure card.
 // If the measure has a directQuestion that the user answered, that answer
-// drives the recommendation. Otherwise, fall back to dot-product against
-// the yes/no profile.
+// drives the recommendation. Otherwise, fall back to the yes/no profile.
+// With no signal either way, the card says so and recommends nothing.
 function renderMeasure(m) {
-  const direct = m.directQuestion ? getDirectAnswer(m.directQuestion) : { idx: -1, value: null };
-  let measureYes, isDirect;
-  if (direct.value !== null) {
-    measureYes = (direct.value === 'yes');
-    isDirect = true;
-  } else {
-    let dot = 0;
-    Object.keys(m.yesProfile || {}).forEach(k => {
-      dot += (state.scores[k] || 0) * m.yesProfile[k];
-    });
-    measureYes = dot > 0;
-    isDirect = false;
+  const { vote, isDirect, direct } = measureVote(m);
+  const head = `
+      <div class="measure-title">${escapeHtml(m.title)}</div>
+      <div class="measure-summary">${escapeHtml(m.summary)}</div>`;
+  const cases = `
+      <div class="alternates" style="margin-top: 14px;">
+        <strong>The case for YES:</strong> ${escapeHtml(m.caseFor || '')}<br>
+        <strong>The case for NO:</strong> ${escapeHtml(m.caseAgainst || '')}
+      </div>`;
+
+  if (vote === null) {
+    return `
+    <div class="measure-card">${head}
+      <div class="measure-vote" style="color: var(--ink-soft);">NO RECOMMENDATION</div>
+      <div class="reasons"><div class="reasons-empty">Your answers give no signal on this measure — the questions that bear on it were skipped.</div></div>${cases}
+    </div>
+  `;
   }
 
+  const measureYes = (vote === 'yes');
   const label = measureYes ? 'Why YES, based on your answers' : 'Why NO, based on your answers';
   const items = [];
   if (isDirect) {
@@ -1444,23 +1481,17 @@ function renderMeasure(m) {
       m.directNote || 'Your direct answer to this question maps to this measure.'
     ));
   }
-  const profile = { s: measureYes ? m.yesProfile : m.noProfile };
+  const profile = { s: (measureYes ? m.yesProfile : m.noProfile) || {} };
   const supporting = topReasonsFor(profile, 5).filter(a => a.q !== direct.idx).slice(0, 2);
   supporting.forEach(a => items.push(reasonHtml(a)));
-  const reasonsBlock = items.length
+  const reasonsHtml = items.length
     ? `<div class="reasons"><div class="reasons-label">${label}</div>${items.join('')}</div>`
     : `<div class="reasons"><div class="reasons-label">${label}</div><div class="reasons-empty">No clear signal — most relevant questions were skipped.</div></div>`;
 
   return `
-    <div class="measure-card">
-      <div class="measure-title">${escapeHtml(m.title)}</div>
-      <div class="measure-summary">${escapeHtml(m.summary)}</div>
+    <div class="measure-card">${head}
       <div class="measure-vote ${measureYes ? 'yes' : 'no'}">${measureYes ? 'YES' : 'NO'}</div>
-      ${reasonsBlock}
-      <div class="alternates" style="margin-top: 14px;">
-        <strong>The case for YES:</strong> ${escapeHtml(m.caseFor)}<br>
-        <strong>The case for NO:</strong> ${escapeHtml(m.caseAgainst)}
-      </div>
+      ${reasonsHtml}${cases}
     </div>
   `;
 }
@@ -1470,19 +1501,35 @@ function romanNumeral(n) {
   return map[n] || String(n);
 }
 
-function renderRace(title, meta, ranked, n = 1) {
-  if (!ranked || !ranked.length) return '';
-  const top = ranked.slice(0, Math.min(n, ranked.length));
-  const rest = ranked.slice(Math.min(n, ranked.length));
+function candidateLine(c) {
+  return escapeHtml(c.name) + (c.party ? ` (${escapeHtml(partyLabel(c.party))})` : '');
+}
+
+// One race. `race.n` is how many matches to show; a vote-for-N race
+// (`seats`) shows at least N; a ranked-choice race (`ranked`) labels
+// them as a ranking.
+function renderRace(title, race, picked) {
+  const { ranked, excluded } = picked;
+  if (!ranked.length) return '';
+  const wanted = picksWanted(race, ranked.length);
+  const shown = Math.min(Math.max(race.n || 1, wanted), ranked.length);
+  const top = ranked.slice(0, shown);
+  const rest = ranked.slice(shown);
+  const soleViable = ranked.length === 1 && excluded.length > 0;
 
   const topHtml = top.map((entry, i) => {
     const c = entry.c;
     const reasons = (i === 0) ? reasonsBlock(c, 3) : '';
+    let label;
+    if (soleViable) label = 'Only candidate rated viable';
+    else if (race.ranked) label = `Rank ${i + 1}`;
+    else if ((race.seats || 1) > 1) label = i < wanted ? `Pick ${i + 1} of ${wanted}` : 'Next closest';
+    else label = shown > 1 ? `Match ${i + 1}` : 'Top match';
     return `
       <div class="pick">
-        <div class="pick-label">${n > 1 ? `Match ${i+1}` : 'Top match'}</div>
-        <div class="pick-name">${c.name}${c.party ? `<span class="party">(${partyLabel(c.party)})</span>` : ''}</div>
-        ${c.desc ? `<div class="pick-rationale">${c.desc}</div>` : ''}
+        <div class="pick-label">${label}</div>
+        <div class="pick-name">${escapeHtml(c.name)}${c.party ? `<span class="party">(${escapeHtml(partyLabel(c.party))})</span>` : ''}</div>
+        ${c.desc ? `<div class="pick-rationale">${escapeHtml(c.desc)}</div>` : ''}
         ${reasons}
       </div>
     `;
@@ -1491,65 +1538,75 @@ function renderRace(title, meta, ranked, n = 1) {
   const restHtml = rest.length ? `
     <div class="alternates">
       <strong>Other candidates:</strong>
-      ${rest.map(r => `${r.c.name}${r.c.party ? ` (${partyLabel(r.c.party)})` : ''}`).join(' · ')}
+      ${rest.map(r => candidateLine(r.c)).join(' · ')}
+    </div>
+  ` : '';
+  const excludedHtml = excluded.length ? `
+    <div class="alternates">
+      <strong>Also on the ballot, not matched</strong> (rated not viable, or withdrawn):
+      ${excluded.map(candidateLine).join(' · ')}
     </div>
   ` : '';
 
+  const rule = race.ranked ? 'Ranked choice — rank in this order. '
+    : ((race.seats || 1) > 1 ? `Vote for up to ${race.seats}. ` : '');
   return `
     <div class="race">
-      <div class="race-title">${title}</div>
-      <div class="race-meta">${meta}</div>
+      <div class="race-title">${escapeHtml(title)}</div>
+      <div class="race-meta">${rule}${escapeHtml(race.meta || '')}</div>
       ${topHtml}
       ${restHtml}
+      ${excludedHtml}
     </div>
   `;
 }
 
+// A seat for which only one candidate filed.
 function renderUncontested(title, info) {
   return `
     <div class="race">
-      <div class="race-title">${title}</div>
+      <div class="race-title">${escapeHtml(title)}</div>
       <div class="race-meta">Uncontested</div>
       <div class="pick">
         <div class="pick-label">Only Candidate</div>
-        <div class="pick-name">${info.name}</div>
-        <div class="pick-rationale">${info.desc}</div>
+        <div class="pick-name">${escapeHtml(info.name)}</div>
+        <div class="pick-rationale">${escapeHtml(info.desc || '')}</div>
       </div>
     </div>
   `;
 }
 
-function partyLabel(p) {
-  return ({
-    'D': 'Democratic',
-    'R': 'Republican',
-    'G': 'Green',
-    'P&F': 'Peace & Freedom',
-    'L': 'Libertarian',
-    'AI': 'American Indep.',
-    'NPP': 'No Party Preference'
-  })[p] || p;
-}
-
 function restart() {
   state.screen = 'welcome';
+  state.ballot = null;
   state.qIndex = 0;
   state.answers = [];
-  state.scores = { progressive: 0, taxServices: 0, transit: 0, environment: 0, yimby: 0, safetyHawk: 0 };
+  state.scores = zeroScores();
+  state.notice = '';
   render();
 }
 
-function copyLink() {
-  // Copy current page URL (this is a static file, so it'll be the file path / URL)
+// Show a message under the results buttons. No alert() or prompt():
+// several hosts that display this file block them.
+function notify(html) {
+  state.notice = html;
+  const box = document.getElementById('notice');
+  if (box) { box.innerHTML = html; box.style.display = html ? '' : 'none'; }
+}
+
+function shareQuiz() {
   const url = window.location.href;
+  if (!/^https?:/.test(url)) {
+    notify('This quiz is a single file. To share it, send the file itself, or put it on a website and share that address.');
+    return;
+  }
+  const shown = `<span style="word-break: break-all;">${escapeHtml(url)}</span>`;
   if (navigator.clipboard) {
-    navigator.clipboard.writeText(url).then(() => {
-      alert('Quiz link copied to clipboard.');
-    }).catch(() => {
-      prompt('Copy this link:', url);
-    });
+    navigator.clipboard.writeText(url)
+      .then(() => notify('Quiz link copied: ' + shown))
+      .catch(() => notify('Copy this link: ' + shown));
   } else {
-    prompt('Copy this link:', url);
+    notify('Copy this link: ' + shown);
   }
 }
 
@@ -1560,33 +1617,20 @@ function downloadResults() {
     const url = URL.createObjectURL(blob);
     const a = document.createElement('a');
     a.href = url;
-    a.download = 'sonoma-voter-quiz-results.txt';
+    a.download = `${String(AREA.id || 'voter').replace(/[^a-z0-9-]+/gi, '-')}-voter-quiz-results.txt`;
     document.body.appendChild(a);
     a.click();
     document.body.removeChild(a);
     setTimeout(() => URL.revokeObjectURL(url), 100);
   } catch (e) {
-    // Fallback for sandboxed environments — copy to clipboard
-    if (navigator.clipboard) {
-      navigator.clipboard.writeText(text).then(() => {
-        alert('Download blocked by browser. Results copied to clipboard instead.');
-      }).catch(() => {
-        prompt('Copy your results:', text);
-      });
-    } else {
-      prompt('Copy your results:', text);
-    }
+    // Where downloads are blocked, show the sheet for copying instead.
+    notify(`Download is blocked here. Copy your results:<br><textarea readonly style="width:100%; height:220px; margin-top:8px; font: 13px/1.4 monospace;">${escapeHtml(text)}</textarea>`);
   }
 }
 
+// The plain-text cheat sheet: one line per contest, in ballot order.
 function buildResultsText() {
   const area = state.area;
-
-  function topPick(slateKey) {
-    const slate = CANDIDATES[slateKey];
-    if (!slate || !slate.length) return null;
-    return rank(slate)[0].c;
-  }
 
   // Format candidate name with party affiliation (only for partisan races —
   // nonpartisan candidates have no party field).
@@ -1596,22 +1640,41 @@ function buildResultsText() {
 
   const lines = [];
   lines.push((AREA.label + ' — ' + ELECTION_LABEL).toUpperCase());
+
+  if (!enoughAnswers()) {
+    lines.push(`Not enough answers for recommendations: ${answeredCount()} of ${QUESTIONS.length} answered, ${MIN_ANSWERS} needed.`);
+    lines.push('');
+    lines.push('---');
+    lines.push('Your official ballot:');
+    lines.push(VERIFY_URL);
+    return lines.join('\n');
+  }
+
   lines.push('Recommended votes based on your quiz answers');
   lines.push('');
 
   // Iterate RACE_GROUPS in order, producing one section per group
   RACE_GROUPS.forEach(group => {
+    const races = racesFor(group);
+    if (!races.length) return;
     lines.push(group.sectionTitle + ':');
-    group.races.forEach(race => {
+    races.forEach(race => {
       const title = expand(race.title, area);
       const slateRef = expand(race.slate, area);
       if (slateRef.startsWith('uncontested:')) {
-        const key = slateRef.split(':')[1];
-        const u = UNCONTESTED[key];
+        const u = UNCONTESTED[slateRef.split(':')[1]];
         if (u) lines.push(title + ': ' + u.name + ' (uncontested)');
+        return;
+      }
+      const picked = pickFor(slateRef);
+      if (!picked) return;
+      const picks = picked.ranked.slice(0, picksWanted(race, picked.ranked.length)).map(r => nameP(r.c));
+      if (race.ranked) {
+        lines.push(title + ' (ranked choice): ' + picks.map((p, i) => `${i + 1}. ${p}`).join('  '));
+      } else if ((race.seats || 1) > 1) {
+        lines.push(title + ` (vote for up to ${race.seats}): ` + picks.join('; '));
       } else {
-        const top = topPick(slateRef);
-        if (top) lines.push(title + ': ' + nameP(top));
+        lines.push(title + ': ' + picks[0]);
       }
     });
     lines.push('');
@@ -1621,30 +1684,25 @@ function buildResultsText() {
   if (MEASURES.length > 0) {
     lines.push(MEASURES.length > 1 ? 'Ballot Measures:' : 'Ballot Measure:');
     MEASURES.forEach(m => {
-      const direct = m.directQuestion ? getDirectAnswer(m.directQuestion) : { idx: -1, value: null };
-      let measureYes;
-      if (direct.value !== null) {
-        measureYes = (direct.value === 'yes');
-      } else {
-        let dot = 0;
-        Object.keys(m.yesProfile || {}).forEach(k => {
-          dot += (state.scores[k] || 0) * m.yesProfile[k];
-        });
-        measureYes = dot > 0;
-      }
-      lines.push(m.title + ': ' + (measureYes ? 'YES' : 'NO'));
+      const { vote } = measureVote(m);
+      lines.push(m.title + ': ' + (vote === null ? 'no recommendation (not enough signal)' : vote.toUpperCase()));
     });
     lines.push('');
   }
 
   lines.push('---');
-  lines.push('Verify on your official ballot:');
+  lines.push(`Positions researched ${RESEARCHED_ON}. Verify on your official ballot:`);
   lines.push(VERIFY_URL);
 
   return lines.join('\n');
 }
 
 // kick off
+(function () {
+  const { errors, notes } = checkConfig();
+  errors.forEach(e => console.error('Quiz setup: ' + e));
+  notes.forEach(n => console.warn('Quiz setup note: ' + n));
+})();
 render();
 </script>
 </body>

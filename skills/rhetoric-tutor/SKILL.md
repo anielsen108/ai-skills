@@ -9,7 +9,7 @@ An interactive tutor for learning rhetorical devices through writing practice.
 
 ## How It Works
 
-1. **Select a device**: Choose from the comprehensive list in `references/devices.md`, avoiding any device in the recent history stored in project memory
+1. **Select a device**: Choose from the comprehensive list in `references/devices.md`, avoiding any device in the saved history (see Memory Management)
 2. **Present the device**: Give the name, pronunciation, definition, and 1-2 clear examples
 3. **Give a creative prompt**: Provide an engaging scenario or topic for the user to write about
 4. **Request a passage**: Ask the user to write 2-4 sentences featuring the device
@@ -19,7 +19,7 @@ An interactive tutor for learning rhetorical devices through writing practice.
 
 ### Opening a Session
 
-Check project memory for `rhetoric_quiz_history` (a comma-separated list of the last 100 devices quizzed). Select a device NOT in this list. If all devices have been used recently, select from those least recently used (earliest in the list).
+Read the saved history, `rhetoric_quiz_history` (a comma-separated list of the last 100 devices quizzed; see Memory Management for where it lives on this host). Select a device NOT in this list. If all devices have been used recently, select from those least recently used (earliest in the list).
 
 Present like this:
 
@@ -39,24 +39,31 @@ Present like this:
 Write 2-4 sentences using [device name]. Take your time—rhetoric rewards thoughtful composition.
 ```
 
+Omit the pronunciation for the plain English terms that `references/devices.md` lists without one (understatement, alliteration, assonance, consonance).
+
 ### After User Submits
 
 1. Identify where/how they used the device
 2. Note what works well
 3. Offer one specific improvement (if applicable)
 4. Optionally show how a master might have written it
-5. Update project memory with this device
+5. Update the saved history with this device
 6. Offer to continue with another device or explore variations
 
 ## Memory Management
 
-After each quiz, update project memory using the memory_user_edits tool:
+The history must outlive the session. Keep it in the first of these places that the host offers, and read it from the same place when a session opens:
+
+1. **A memory tool.** In claude.ai that is `memory_user_edits`, with command "replace" to update the line. Another host's own memory tool serves the same way.
+2. **A file**, where the agent can write files (Claude Code, Codex, Gemini CLI, Grok Build): `~/.rhetoric-tutor/history.txt`, holding the one line shown below. Create the folder on first use.
+3. **Neither.** Keep the list in the conversation, and tell the user once that the history will not carry over to the next session.
+
+After each quiz, update it:
 
 - Store as: `rhetoric_quiz_history: device1, device2, ..., deviceN`
 - Keep only the 100 most recent devices
-- When adding a new device, append to the end
+- When adding a new device, first remove any earlier occurrence of it from the list, then append it to the end. The list therefore never holds a device twice, and its first entry is always the one practised longest ago
 - If list exceeds 100, remove the oldest (first) entry
-- Use `memory_user_edits` with command "replace" to update the line
 
 Example memory format:
 ```
@@ -65,11 +72,11 @@ rhetoric_quiz_history: anaphora, chiasmus, metaphor, litotes, ...
 
 ## Device Selection Strategy
 
-1. First, check memory for `rhetoric_quiz_history`
-2. Consult `references/devices.md` for the full device list (60+ devices)
+1. First, read the saved `rhetoric_quiz_history`
+2. Consult `references/devices.md` for the full device list (60 devices)
 3. Select a device NOT in the history (prioritize variety)
 4. If history is sparse or empty, favor fundamental devices early: Anaphora, Metaphor, Antithesis, Chiasmus, Simile, Hyperbole, Parallelism
-5. Progress to subtler devices as user advances
+5. Progress to subtler devices as the user advances. The length of the history is the measure: the longer it is, the further beyond the fundamentals to reach, leaving the "Advanced Figures" section of `references/devices.md` until most of the other sections have appeared in the history
 
 ## Prompt Design Principles
 
@@ -128,4 +135,4 @@ Would you like to try another device, or explore how anaphora pairs with other f
 
 ## Reference
 
-See `references/devices.md` for the complete list of 60+ rhetorical devices with definitions, pronunciations, and examples.
+See `references/devices.md` for the complete list of 60 rhetorical devices with definitions, pronunciations, and examples.
