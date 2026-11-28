@@ -4,7 +4,7 @@ Ari Nielsen's agent skills in the open `SKILL.md` format, packaged once and inst
 
 ## Install
 
-**Claude Code** (skills are invoked as `<skill>`)
+**Claude Code** (skills are invoked as `/ari:<skill>`)
 
 ```
 /plugin marketplace add anielsen108/ai-skills
@@ -28,7 +28,7 @@ gemini extensions install https://github.com/anielsen108/ai-skills
 
 Grok Build reads this repository's `.grok-plugin/marketplace.json`, and also reads Claude Code plugins directly. Add the repository as a marketplace from `/plugin`, then install `ari`.
 
-Outside Claude Code the `` prefix does not apply: each agent activates a skill by its bare name or by matching its description. A few skills mention Claude Code tools by name (for example `AskUserQuestion`); other agents substitute their own equivalents.
+Outside Claude Code the `/ari:` prefix does not apply: each agent activates a skill by its bare name or by matching its description. A few skills mention Claude Code tools by name (for example `AskUserQuestion`); other agents substitute their own equivalents.
 
 ## Skills
 
