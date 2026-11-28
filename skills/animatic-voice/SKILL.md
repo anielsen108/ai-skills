@@ -39,10 +39,10 @@ If a video-making skill is listed in the session, load it first; its rendering r
 
 1. **Read the whole source.** Note its one central claim, its worked example if it has one, and what it argues against.
 2. **Storyboard** (see "Writing the boards"). Usually 8 to 16 boards.
-3. **Set up.** `pip install skia-python kokoro-onnx soundfile` (add `--break-system-packages` if pip asks). Write `kit.py` and `build.py` exactly as given below, then write `scenes.py` for this source.
+3. **Set up.** Work in a new directory of its own, not inside the user's repository: the build writes `vo/` and `out/` beside the scripts. Check that `ffmpeg` and `curl` are on the PATH, then `pip install skia-python kokoro-onnx soundfile` (in a virtual environment if the system Python refuses the install) and run `python3 -c "import skia"`. On headless Linux that import fails for want of `libEGL.so.1` until the system package `libegl1` is installed. Say what is missing and stop if a dependency cannot be installed. Write `kit.py` and `build.py` exactly as given below, then write `scenes.py` for this source.
 4. **Proof before rendering.** For every board, draw its busiest moment at full size and look at it: `python3 build.py proof <scene#> <nominal_t> proof.png`. Fix collisions now (labels sitting on lines, text crossing a border, two labels overlapping). This costs seconds; a re-render costs minutes.
 5. **Voice.** `python3 build.py voice` synthesizes one clip per sentence and prints each caption's window. Lines marked "held longer to fit" are boards that grew to make room for their sentences; that is fine. If one window is far longer than its neighbours, split that caption in two and give each half its own reveals.
-6. **Render.** `seq 1 N | xargs -P $(nproc) -I{} python3 build.py scene {}` then `python3 build.py finish <name>.mp4`.
+6. **Render.** `python3 build.py scenes` renders every board, several at a time, then `python3 build.py finish <name>.mp4`. (`python3 build.py scene <scene#>` renders one board.)
 7. **Check the finished file.** Pull four to six frames from the MP4 at varied times and look at them. Confirm video and audio durations match. Note the minimum and median silence that `finish` prints.
 8. **Deliver** the MP4 and report: running time, number of boards, the pause figures, and that the voice is synthetic and has not been listened to, so pronunciation is unverified.
 
@@ -60,7 +60,7 @@ If a video-making skill is listed in the session, load it first; its rendering r
 
 ## Voice notes
 
-- The voice is Kokoro, run locally through `kokoro-onnx`. `build.py voice` downloads the two model files (about 350 MB) from the project's GitHub release on first use.
+- The voice is Kokoro, run locally through `kokoro-onnx`. `build.py voice` downloads the two model files (about 350 MB) from the project's GitHub release into `~/tts_model` on first use. Tell the user before that first download, and where the files go.
 - Default voice `af_heart` at speed 0.92. Others worth offering: `am_michael`, `bm_george`, `bf_emma`. Changing voice or speed changes sentence lengths, so rerun `voice` and re-render.
 - If the model cannot be downloaded, say so plainly and ask whether a silent cut is wanted. `python3 build.py voice --silent` plans the same windows from reading time without the model, and `finish` then writes the picture with no sound track. Do not substitute a different voice engine without saying.
 - The session cannot hear the track. Sync is verified by measurement only. Say this when delivering.
@@ -87,8 +87,15 @@ GRAPH, PALE, RED, BLUE = (112, 106, 95), (198, 190, 172), (196, 62, 40), (40, 88
 def _tf(name, pattern):
     p = '/usr/share/texmf/fonts/opentype/public/lm/' + name
     if not os.path.exists(p):
-        p = subprocess.run(['fc-match', '-f', '%{file}', pattern], capture_output=True, text=True).stdout
-    return skia.Typeface.MakeFromFile(p)
+        try:
+            p = subprocess.run(['fc-match', '-f', '%{file}', pattern], capture_output=True, text=True).stdout
+        except FileNotFoundError:     # no fontconfig (usual on macOS and Windows)
+            p = ''
+    if p and os.path.exists(p):
+        return skia.Typeface.MakeFromFile(p)
+    family, _, weight = pattern.partition(':')
+    style = {'bold': skia.FontStyle.Bold(), 'italic': skia.FontStyle.Italic()}.get(weight, skia.FontStyle.Normal())
+    return skia.Typeface.MakeFromName({'serif': 'Times New Roman', 'monospace': 'Courier New'}[family], style)
 
 
 T_MONO, T_MONOB = _tf('lmmono10-regular.otf', 'monospace'), _tf('lmmonolt10-bold.otf', 'monospace:bold')
@@ -290,7 +297,7 @@ def wrap(txt, font, maxw):
 
 ```python
 #!/usr/bin/env python3
-"""build.py proof <scene#> <nominal_t> <out.png> | voice [--silent] | scene <scene#> | finish <out.mp4>"""
+"""build.py proof <scene#> <nominal_t> <out.png> | voice [--silent] | scenes | scene <scene#> | finish <out.mp4>"""
 import json, os, re, subprocess, sys
 import numpy as np, skia, soundfile as sf
 from kit import *
@@ -418,6 +425,11 @@ def main():
     cmd = sys.argv[1]
     if cmd == 'voice':
         return voice('--silent' in sys.argv)
+    if cmd == 'scenes':     # every board, one process each, as many at a time as there are cores
+        from concurrent.futures import ThreadPoolExecutor
+        run = lambda i: subprocess.run([sys.executable, sys.argv[0], 'scene', str(i + 1)]).returncode
+        with ThreadPoolExecutor(os.cpu_count() or 2) as pool:
+            sys.exit(1 if any(pool.map(run, range(len(SCENES)))) else 0)
     surface, paper = skia.Surface(W, H), make_paper()
     if cmd == 'proof':
         si, t = int(sys.argv[2]) - 1, float(sys.argv[3])

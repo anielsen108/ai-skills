@@ -24,7 +24,7 @@ Each chapter follows this format:
 
 1. Read `references/chapter_template.md` for the content template.
 2. Draft the chapter as a JSON file in the schema documented at the top of `scripts/generate_chapter.py`.
-3. Build the PDF with the bundled script (it uses reportlab), naming the file after the device:
+3. Build the PDF with the bundled script, naming the file after the device. The script needs Python with reportlab (`pip install reportlab` if `import reportlab` fails):
 
    ```bash
    python scripts/generate_chapter.py aposiopesis.pdf < content.json
