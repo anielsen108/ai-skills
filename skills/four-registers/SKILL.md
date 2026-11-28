@@ -3,9 +3,21 @@ name: four-registers
 description: Translate sentences across four linguistic registers (everyday, blunt, informal, formal). Use when the user asks to practice register shifting, translate between registers, generate sentences in multiple tones, explore register variation, or explicitly invokes "four-registers" by name. Also trigger when the user asks for formal/informal/blunt/casual versions of a sentence, or wants to see how the same idea sounds in different registers.
 ---
 
-# Four-Register Translation
+# Four Registers
 
-Create ten sentences in everyday language, then translate each as accurately as possible into three additional registers: blunt, informal, and formal. Present each set numbered, with **Everyday:**, **Blunt:**, **Informal:**, and **Formal:** on separate lines with a blank line between each.
+Create ten sentences in everyday language, then translate each as accurately as possible into three additional registers: blunt, informal, and formal. Present each set numbered, with **Everyday:**, **Blunt:**, **Informal:**, and **Formal:** each on its own line and a blank line after every line, so that the four render as separate lines:
+
+```
+1.
+
+**Everyday:** <sentence>
+
+**Blunt:** <sentence>
+
+**Informal:** <sentence>
+
+**Formal:** <sentence>
+```
 
 ## Register Definitions
 
