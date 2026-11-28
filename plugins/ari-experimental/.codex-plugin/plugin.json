@@ -1,0 +1,17 @@
+{
+  "name": "ari-experimental",
+  "version": "0.1.0",
+  "description": "Ari Nielsen's experimental skills: unfinished work that may change or move. Currently alignment-briefing.",
+  "author": {
+    "name": "Ari Nielsen",
+    "url": "https://github.com/anielsen108"
+  },
+  "repository": "https://github.com/anielsen108/ai-skills",
+  "skills": "./skills/",
+  "interface": {
+    "displayName": "Ari's experimental skills",
+    "shortDescription": "Unfinished skills that may change or move",
+    "developerName": "Ari Nielsen",
+    "category": "Productivity"
+  }
+}

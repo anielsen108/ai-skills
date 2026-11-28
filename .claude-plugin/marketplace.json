@@ -5,13 +5,18 @@
     "url": "https://github.com/anielsen108"
   },
   "metadata": {
-    "description": "Ari Nielsen's agent skills, packaged as one plugin for Claude Code, Codex, Gemini CLI and Grok Build."
+    "description": "Ari Nielsen's agent skills, packaged as two plugins (ari and ari-experimental) for Claude Code, Codex, Gemini CLI and Grok Build."
   },
   "plugins": [
     {
       "name": "ari",
       "source": "./",
-      "description": "Rhetoric and prose review, performance study, concept and discourse analysis, explainer videos, and civic tools. Skills are invoked as /ari:<skill>."
+      "description": "Rhetoric and prose review, performance study, concept and developmental-stage analysis, explainer videos, and civic tools. Skills are invoked as /ari:<skill>."
+    },
+    {
+      "name": "ari-experimental",
+      "source": "./plugins/ari-experimental",
+      "description": "Experimental skills: unfinished work that may change or move. Currently alignment-briefing. Skills are invoked as /ari-experimental:<skill>."
     }
   ]
 }
