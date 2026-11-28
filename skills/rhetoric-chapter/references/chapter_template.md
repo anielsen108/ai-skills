@@ -8,7 +8,7 @@ This template defines the content structure for a rhetorical device chapter.
 ```
 Device #[N]                                    [Device Name]:
 ```
-Right-aligned, bold. Device number on first line, name with colon on second.
+Right-aligned, bold. Device number on first line, name with colon on second. Leave the number line out when the user gives no number.
 
 ### 2. Tagline
 ```
@@ -42,7 +42,7 @@ Connect to similar or complementary devices. Explain distinctions.
 
 Present exactly 3 examples, each with:
 - Label: "Example #1:", "Example #2:", "Example #3:"
-- Quoted text with attribution if applicable
+- Quoted text with attribution if applicable (the generator script adds the quotation marks, so give the text without them)
 - Brief explanation of how the example demonstrates the device
 
 **Example format:**
@@ -86,12 +86,12 @@ Ask students to:
 - Use humor where appropriate (especially in taglines)
 
 ### Typography Conventions
-- Device names in bold when first introduced
+- Device names in bold when first introduced (`<b>…</b>` in the JSON, not Markdown asterisks)
 - Example quotations in italics
 - Technical terms defined parenthetically on first use
 
 ### Length Guidelines
-- Total chapter: 800-1200 words
+- Total chapter: 900-1450 words
 - Main explanation: 400-600 words
 - Each example: 50-100 words with explanation
 - Exercise 1: 150-250 words
@@ -104,8 +104,8 @@ If the device has a non-obvious pronunciation, include:
 [Device name] ([phonetic pronunciation])
 ```
 
-Examples from source:
-- Hyperbole (hi par' ba le)
-- Litotes (li to' téz)
-- Chiasmus (ki az' mas)
-- Metonymy (mo tan' i mé)
+Write it as a plain respelling with the stressed syllable in capitals:
+- Hyperbole (hy PER buh lee)
+- Litotes (LY tuh teez)
+- Chiasmus (ky AZ mus)
+- Metonymy (meh TON uh mee)
