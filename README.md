@@ -36,10 +36,7 @@ Outside Claude Code the `/ari:` prefix does not apply: each agent activates a sk
 | --- | --- |
 | `animatic-voice` | Make an animatic-style explainer video with synthetic voiceover from a paper, essay or concept |
 | `alignment-briefing` | alignment-briefing diagnoses how a passage participates in competitive sensemaking |
-| `code-explainer` | Build a self-contained interactive HTML explainer ("field guide") for .NET source files |
 | `deep-critique` | Full critique of a written piece in a file: style, structure and argument, with comments written into the file |
-| `diagram-playground` | Interview the user to identify diagram elements, topology, geometric constraints, and allowed degrees of freedom; then generate a constrained… |
-| `engagement-guide` | Create an Engagement Guide for a source document |
 | `essay-explainer` | Build a self-contained interactive HTML explainer ("argument field guide") for an essay or other argumentative prose |
 | `four-registers` | Translate sentences across four linguistic registers (everyday, blunt, informal, formal) |
 | `performance-markup` | Mark up monologues, poems, and speeches for performance study with IPA transcription, energy direction, and prosody notation |
@@ -49,7 +46,6 @@ Outside Claude Code the `/ari:` prefix does not apply: each agent activates a sk
 | `rhetoric-tutor` | Interactive rhetoric tutor that teaches rhetorical devices through writing practice |
 | `stage-mapping` | Annotate personal narratives, interview transcripts, or written reflections with markers from adult developmental frameworks (Kegan, Cook-Greuter,… |
 | `untangle-concept` | Decompose a tangled concept into its overlapping senses and the dimensions that distinguish them |
-| `voice-practice` | Generate tailored voice practice routines from a desired voice quality description |
 | `voter-quiz` | Build a personalized, shareable interactive voter quiz for any specific election and location |
 
 ## Layout
@@ -76,10 +72,11 @@ This repository was `anielsen108/claude-skills`. It absorbs `anielsen108/claude-
 | `quick-critique` | oxford-literary-review |
 | `rhetoric-analysis` | rhetorical-analysis |
 | `performance-markup` | performance-mark-up |
-| `voice-practice` | voice-practice-builder |
-| `diagram-playground` | diagram-playground-skill (constrained-diagram-playground) |
 | `stage-mapping` | developmental-stage-mapping |
 | `four-registers` | four-register-translation |
-| `code-explainer` | interactive-code-explainer |
 | `essay-explainer` | interactive-essay-explainer |
 | `rhetoric-chapter` | new-rhetoric-chapter |
+
+## Removed
+
+`code-explainer`, `diagram-playground`, `engagement-guide` and `voice-practice` left the plugin in version 1.3.0. Their last versions are in the git history at commit `37b1e2c` (version 1.2.0).
