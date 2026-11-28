@@ -13,7 +13,7 @@ Analyze text by inserting **[bold bracket]** annotations identifying development
 
 **Loevinger's Ego Development** — A sequence of increasingly complex, differentiated, and integrated stages of ego functioning. Stages from Impulsive through Integrated.
 
-**Cook-Greuter's Extension** — Extends Loevinger into post-conventional territory: Construct-Aware, Ego-Aware, Unitive.
+**Cook-Greuter's Extension** — Extends Loevinger into post-conventional territory: Construct-Aware (with its Ego-Aware form) and Unitive.
 
 **Torbert's Action Logics** — Focuses on how leaders interpret situations and take action. Emphasizes the relationship between meaning-making and organizational behavior. Particularly useful for professional/leadership contexts.
 
@@ -25,10 +25,10 @@ Analyze text by inserting **[bold bracket]** annotations identifying development
 | 3 | Conformist | Diplomat | Diplomat | **K3/Dip** |
 | 3/4 | Self-Aware | Expert | Expert | **K3-4/Exp** |
 | 4 | Conscientious | Achiever | Achiever | **K4/Ach** |
-| 4/5 | Individualist | Pluralist | Individualist | **K4-5/Ind** |
+| 4/5 | Individualistic | Pluralist | Individualist | **K4-5/Ind** |
 | 5 | Autonomous | Strategist | Strategist | **K5/Str** |
-| 5+ | — | Construct-Aware | Alchemist | **CA/Alch** |
-| — | Integrated | Ego-Aware/Unitive | Ironist | **Uni/Iron** |
+| 5+ | — | Construct-Aware/Ego-Aware | Alchemist | **CA/Alch** |
+| — | Integrated | Unitive | Ironist | **Uni/Iron** |
 
 ## Markup Format
 
@@ -36,7 +36,9 @@ Insert developmental markers immediately after the passage exhibiting the patter
 
 > I just feel like nobody understands what I'm going through **[S-O: emotions as subject—identified with feeling state rather than having feelings]**
 
-> My role at work defines who I am—without it I'm not sure who I'd be **[S-O: role as subject; K4/Ach: identity fused with competence and function]**
+> My role at work defines who I am—without it I'm not sure who I'd be **[S-O: role as subject; K3/Dip: strong role identification, no identity apart from the role]**
+
+Stage labels take either form: the shorthand from the table above (**K3/Dip**, **K4/Ach**), or one framework's own name (**Achiever**, **Expert logic**, **3→4 edge**) where that framework is the one doing the work. The annotation types below show both.
 
 ### Annotation Types
 
@@ -72,6 +74,8 @@ Insert developmental markers immediately after the passage exhibiting the patter
 ```
 ## Developmental Synthesis
 
+**Domain(s) analyzed:** [Work, family, spiritual life, etc. — the domain the text speaks from]
+
 **Center of gravity:** [Stage] — [Brief characterization]
 
 **Leading edge:** [Next-stage capacity emerging]
@@ -79,6 +83,8 @@ Insert developmental markers immediately after the passage exhibiting the patter
 **Trailing edge:** [Earlier patterns that persist or emerge under stress]
 
 **Key developmental themes:** [2-3 sentences on central developmental work]
+
+**Confidence and limits:** [What the text cannot show; which labels are tentative]
 ```
 
 ## Ethical Considerations
@@ -231,7 +237,7 @@ Insert developmental markers immediately after the passage exhibiting the patter
 
 ---
 
-## Construct-Aware / Alchemist
+## Construct-Aware / Ego-Aware / Alchemist
 
 **Subject:** (Increasingly transparent)
 **Object:** The process of meaning-making itself, language, ego
@@ -254,7 +260,7 @@ Insert developmental markers immediately after the passage exhibiting the patter
 
 ---
 
-## Ego-Aware / Unitive / Ironist
+## Unitive / Ironist
 
 **Subject:** (Virtually nothing—near-constant witnessing)
 **Object:** All arising, including sense of separate self
