@@ -303,7 +303,7 @@ Only include controls that actually work.
 
 # 6. Layout JSON is canonical geometry
 
-The playground's JSON export should contain semantic IDs and raw geometry.
+The playground's JSON export should contain semantic IDs, raw geometry, and the topology the geometry belongs to: which nodes each arrow joins and which nodes each bracket spans. Without the topology, a later session cannot tell a deliberate asymmetry from an accident when it cleans up.
 
 Recommended structure:
 
@@ -311,18 +311,21 @@ Recommended structure:
 {
   "canvas": {"width": 1800, "height": 950},
   "nodes": {
-    "sub1": {"x": 550, "y": 150, "w": 230, "h": 78, "label": "Subculture"}
+    "sub1": {"x": 550, "y": 150, "w": 230, "h": 78, "label": "Subculture"},
+    "ind1": {"x": 550, "y": 396, "w": 230, "h": 78, "label": "Individual"}
   },
   "brackets": {
-    "society": {"x1": 400, "x2": 1650, "y": 92, "side": "top", "label": "Society as Structural Coupling"}
+    "society": {"x1": 400, "x2": 1650, "y": 92, "side": "top", "label": "Society as Structural Coupling", "members": ["sub1"]}
   },
   "arrows": {
-    "up1": {"x1": 550, "y1": 190, "x2": 550, "y2": 356, "label": "Formation", "heads": "both"}
+    "up1": {"from": "sub1", "to": "ind1", "x1": 550, "y1": 190, "x2": 550, "y2": 356, "label": "Formation", "heads": "both"}
   }
 }
 ```
 
-If the user later uploads this JSON, treat it as the canonical geometry.
+A node's `x` and `y` give its centre. `from`, `to` and `members` hold node IDs.
+
+If the user later uploads this JSON, treat it as the canonical geometry. When a playground has to be regenerated after a change request, build it from the user's latest exported JSON, so that the placement they did by hand survives.
 
 ---
 
@@ -456,9 +459,7 @@ At stages 3–7, prefer deterministic SVG/HTML tooling over generative image too
 
 # 14. Worked example: Structural Coupling diagram
 
-See `examples/structural-coupling-spec.json`.
-
-This example demonstrates:
+The Structural Coupling diagram is the case this skill was developed on. Its spec file is not shipped with the skill. A playground must be able to express what that diagram needed:
 - fixed topology
 - x-only box dragging
 - bracket x/width manipulation
