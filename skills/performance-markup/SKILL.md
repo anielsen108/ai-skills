@@ -1,5 +1,5 @@
 ---
-name: performance-mark-up
+name: performance-markup
 description: Mark up monologues, poems, and speeches for performance study with IPA transcription, energy direction, and prosody notation. Use when asked to mark up text for performance, acting study, speech coaching, or when explicitly invoked by name. If the user requests a text by name, assume it is public domain and look it up before marking up.
 ---
 

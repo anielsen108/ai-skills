@@ -1,5 +1,5 @@
 ---
-name: voice-practice-builder
+name: voice-practice
 description: Generate tailored voice practice routines from a desired voice quality description. Use when the user asks to build a vocal warmup, practice session, or exercise routine for a specific voice quality, speaking context, or vocal goal — e.g., "warm intimate authority," "calm late-night presence," "clear soft carry," "I want to sound less breathy," "voice exercises for hosting," or any request involving vocal training, voice coaching, speaking practice, or vocal warmup design. Also trigger when the user says "voice practice," "vocal drill," "warmup routine," or invokes this skill by name. Covers unplugged speaking voice (no mic), with emphasis on SOVT, resonance, prosody, articulation, and emotional color work.
 ---
 

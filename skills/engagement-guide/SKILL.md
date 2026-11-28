@@ -1,5 +1,6 @@
 ---
-description: Create an Engagement Guide for a source document
+name: engagement-guide
+description: Create an Engagement Guide for a source document — a standalone re-presentation (not a summary) that lets readers engage an author's ideas on their own terms, optionally tuned to a named community and comparative tradition. Use when asked for an engagement guide, reader's guide, or study companion to a text.
 argument-hint: <filename> [--community "community name"] [--tradition "tradition/framework name"]
 ---
 

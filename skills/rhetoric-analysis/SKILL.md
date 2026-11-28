@@ -1,5 +1,5 @@
 ---
-name: rhetorical-analysis
+name: rhetoric-analysis
 description: Analyze the rhetoric of a passage by marking up text with interstitial **[bold bracket]** annotations identifying classical and modern rhetorical devices, followed by a glossary with definitions and pronunciation guides for non-English terms. Use when asked to analyze rhetoric, identify rhetorical devices, mark up rhetorical figures, analyze prose style, or perform syntactic analysis following Virginia Tufte's methodology. Also use when user pastes a passage and asks for rhetorical markup, or requests a public domain passage for analysis.
 ---
 

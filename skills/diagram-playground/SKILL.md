@@ -1,5 +1,5 @@
 ---
-name: constrained-diagram-playground
+name: diagram-playground
 description: Interview the user to identify diagram elements, topology, geometric constraints, and allowed degrees of freedom; then generate a constrained HTML/SVG playground for exact direct manipulation, layout export, and later cleanup/integration.
 ---
 

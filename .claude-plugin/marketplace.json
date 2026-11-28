@@ -1,0 +1,12 @@
+{
+  "name": "anielsen108",
+  "owner": { "name": "Ari Nielsen", "url": "https://github.com/anielsen108" },
+  "metadata": { "description": "Ari Nielsen's Claude skills, packaged as one plugin." },
+  "plugins": [
+    {
+      "name": "ari",
+      "source": "./",
+      "description": "Rhetoric and prose review, performance and voice practice, concept and discourse analysis, interactive explainers, and civic tools. Skills are invoked as /ari:<skill>."
+    }
+  ]
+}
