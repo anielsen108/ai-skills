@@ -154,17 +154,17 @@ For each ballot measure that has a substantive policy stance behind it, write at
 Example: Sonoma's Measure B is the SMART tax extension. Question that maps:
 - "The SMART train should be expanded and continued." (yes ↔ YES on Measure B)
 
-In the artifact, the DIRECT_MAPPINGS object connects this question to the measure recommendation. The user's direct answer to this question will drive the recommendation, with aggregate scoring as fallback for skipped questions.
+In the artifact, the measure's `directQuestion` field connects this question to the measure recommendation. The user's direct answer to this question will drive the recommendation, with the measure's yes/no profiles as fallback for skipped questions.
 
-Format in the template:
+Format in the template, inside the `MEASURES` array:
 ```javascript
-const DIRECT_MAPPINGS = [
-  {
-    measureId: 'measureB',
-    question: 'The SMART train should be expanded and continued.',
-    yesMeansYes: true   // 'yes' answer → vote YES on the measure
-  }
-];
+{
+  id: 'measureB',
+  title: 'Measure B — SMART Train Sales Tax Extension',
+  directQuestion: 'The SMART train should be expanded and continued.',  // the question's exact text
+  directYesMeans: 'yes',   // 'yes' answer → vote YES on the measure; use 'no' for a repeal
+  // ... summary, directNote, yesProfile, noProfile, caseFor, caseAgainst
+}
 ```
 
 If a measure is more complex (e.g., a multi-part bond), you may not be able to direct-map. That's fine — fall back to aggregate scoring with a thoughtful explanation.

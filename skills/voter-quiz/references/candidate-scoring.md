@@ -25,7 +25,7 @@ For nonpartisan races (judges, school board, county supervisor, etc.), set `part
 
 ## Party Codes
 
-The template's `partyLabel()` function recognizes:
+The template's `PARTIES` block maps each code to the label the ballot prints. The worked example holds California's:
 
 | Code   | Display          |
 |--------|------------------|
@@ -38,11 +38,11 @@ The template's `partyLabel()` function recognizes:
 | `NPP`  | No Party Preference |
 | `''`   | (no party shown) |
 
-If a state uses different party labels, extend `partyLabel()` in the template.
+Replace the block with the parties on this ballot.
 
-## Scoring the Six Standard Axes
+## Scoring the Six Example Axes
 
-Use a -100 to +100 scale. Most viable candidates fall in -75 to +75.
+Use a -100 to +100 scale. Most viable candidates fall in -75 to +75. The rubrics below are for the six axes of the worked example. For an axis of your own, write the same kind of rubric before scoring anyone: what +70, +30, 0, -30 and -70 look like on this ballot.
 
 ### `progressive`
 
@@ -121,7 +121,7 @@ Transit/bike vs roads/cars.
 Mark `viable: false` if any of these apply:
 
 ### Always non-viable
-- **Third-party candidates in major races** (Peace & Freedom, Green, Libertarian, American Independent) when there are clear D/R alternatives. These never win California top-two primaries in major races.
+- **Candidates with no realistic path under this election's rules.** In a US plurality or top-two race for a major office, that usually means minor-party candidates when there are clear major-party alternatives. Under proportional or ranked systems it may not: judge by the rules and the record, not the label.
 - **Dropped-out candidates** — confirmed via news that they exited the race
 - **Candidates with no statement AND no elected position** — typically just names that filed paperwork
 - **"Joke" candidates** — known protest candidates with no campaign
@@ -138,7 +138,7 @@ Mark `viable: false` if any of these apply:
 - **Anyone who has polled above ~5% in major races**
 
 ### When in doubt
-- For small races (Sup, Assembly, Senate with 2-3 candidates), all candidates are usually viable. Don't filter.
+- For small races (a local board or legislative seat with 2-3 candidates), all candidates are usually viable. Don't filter.
 - For statewide races with crowded fields, be selective. Aim for the realistic top 5-10.
 
 ## How to Research Candidates
@@ -155,7 +155,7 @@ Don't spend forever on each candidate. For a primary with 60 governor candidates
 
 ## CANDIDATES Object Structure
 
-Organize by race key. Use these conventions:
+Organize by race key. The worked example uses these; name yours for the offices on this ballot:
 
 ```javascript
 const CANDIDATES = {
@@ -215,11 +215,11 @@ These display in the artifact with "(uncontested)" label and no matching logic.
 
 Before finalizing CANDIDATES:
 
-- [ ] Every viable candidate has scores on every axis
+- [ ] Every viable candidate has scores on every axis declared in `AXES`, and on no other
 - [ ] Score ranges are reasonable (no candidate at +100/-100 unless truly extreme)
-- [ ] Third-party candidates marked `viable: false`
+- [ ] Candidates with no realistic path marked `viable: false`
 - [ ] Dropped-out candidates marked `viable: false` AND noted in artifact intro if recently
-- [ ] Each contested race has at least 2 viable candidates (otherwise mark uncontested)
+- [ ] A race is in UNCONTESTED only if one candidate filed. A race whose field has a single viable candidate stays in CANDIDATES; the card then says so and lists the rest
 - [ ] Party codes are consistent
 - [ ] Ballot designations match the official voter guide format
 
