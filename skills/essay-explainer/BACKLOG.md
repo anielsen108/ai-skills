@@ -1,6 +1,6 @@
 # essay-explainer — feature backlog
 
-Derived 2026-07-14 from code-explainer (template + SKILL.md forked
+Derived 2026-07-14 from the since-removed code-explainer skill (template + SKILL.md forked
 the same day). When generating an explainer, prefer pending items where they fit
 naturally. Never add items from the rejected list.
 

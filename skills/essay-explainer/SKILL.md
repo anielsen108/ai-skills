@@ -6,9 +6,9 @@ argument-hint: <essay file> [audience / focus notes]
 
 # Interactive Essay Explainer
 
-Derivative of `code-explainer`: same page chrome, same `Explainer`
-library, same build-and-verify mechanics — but the "source code" is an **argument
-outline** you distill from the essay first. The outline is what the page teaches;
+A code explainer whose "source code" is an **argument outline** you distill from
+the essay first: line-numbered source, step-throughs and a glossary, applied to
+an argument. The outline is what the page teaches;
 the essay is its upstream source. Produce a single standalone `.html`, viewable
 straight from disk with no server and no network.
 
@@ -102,10 +102,16 @@ node marked `add` and surfaced in the stress-test section.
 
 ## 3 · Design plan (write it down before coding)
 
-- **Palette / favicon / type:** same rules as `code-explainer` —
-  choose only the base tokens, subject-appropriate accent (green/red stay
-  reserved for supports/attacks semantics), system faces only. The template's
-  default favicon glyph is `∴`; swap per subject.
+- **Palette:** the template derives everything from a handful of base tokens via
+  `color-mix()` — per theme you choose only `--bg`, `--surface`, `--ink` and four
+  hues (`--accent`, `--good`, `--bad`, `--warn`). Pick a subject-appropriate
+  accent; green/red stay reserved for supports/attacks semantics. Never hand-pick
+  derived colors.
+- **Favicon:** the template head has an inline-SVG data-URI favicon. Its default
+  glyph is `∴`; swap glyph and fill per subject.
+- **Type:** system faces only — serif display (Cambria/Palatino/Georgia), sans
+  body (Segoe UI/system-ui), mono code (Cascadia/Consolas). Never link a webfont
+  URL.
 - **Tier** — choose scope by essay size:
   - *Minimal* (short op-ed, <~15 ¶): hero, full-outline panel, one walkthrough,
     glossary, footnotes.
@@ -160,14 +166,23 @@ The template ships these; delete what the tier doesn't need.
 
 ## 5 · Build mechanics
 
-Same as `code-explainer` §4. Read `../code-explainer/SKILL.md` §4–6 before
-building; §6 and §7 below also lean on it. In short: start from `template.html`
-in this skill's folder, keep both script blocks, write the file in chunks (end
-the skeleton with a `<!--@NEXT-->` comment just before `</main>`, then replace
-that comment with each new section followed by the comment again), and check
-embedded strings for backticks, `${`, and literal closing script tags.
-Differences:
-
+- Start from `template.html` in this skill's folder. Page chrome (scroll-spy TOC,
+  live search, progress bar, back-to-top, heading anchors, collapsible sections,
+  copy-code buttons, `[`/`]` section keys, print stylesheet, glossary audit)
+  **initializes itself from the DOM** — no wiring, just keep the two script blocks.
+- Outline panels and steppers use the library in script 2:
+  - `Explainer.renderCode(preEl, {src, first, notes, links, marks, folds})` for
+    static panels.
+  - `Explainer.initStepper('#id', {src, first, scenarios:[{name, steps:[{t,a,b,h}]}],
+    notes, links, marks, folds})` for step-throughs; the container markup pattern is
+    in the template. Multiple steppers per page are supported; give each container a
+    unique id (enables `#id-sN` deep links).
+- The file is large: write it in chunks. Write the skeleton ending in a
+  `<!--@NEXT-->` comment just before `</main>`, then repeatedly replace
+  `<!--@NEXT-->\n</main>` with `section + <!--@NEXT-->\n</main>`. Remove the
+  comment when the last section is in.
+- Before embedding the outline, check it for `` ` ``, `${`, and a literal closing
+  script tag — escape them or use an array of strings if present.
 - The tokenizer targets AON, not C#/F#: keywords = node types + relation verbs;
   `"…"` paraphrases render as strings; `[tags]` render in the number color;
   `¶` refs render muted; IDs light up via the capitalized-word rule. There is
@@ -181,9 +196,22 @@ Differences:
 
 ## 6 · Known pitfalls
 
-All of `code-explainer` §5 (they are template-level: the
-`pre.code code` reset, `.codewrap` `position:relative`, literal closing script
-tags, specificity fights, `prefers-reduced-motion`) — plus essay-specific ones:
+Template-level:
+
+- **Inline-code style leaking into outline panels.** A global
+  `code{background:…;border:…}` rule will wrap every generated line in a light
+  pill on the dark panel (illegible). The template's
+  `pre.code code{background:none;…}` reset must survive any CSS changes.
+- **Scroll-into-view math.** `element.offsetTop` is relative to the nearest
+  positioned ancestor — the scrollable `.codewrap` needs `position:relative`
+  (already in the template) or stepper scrolling jumps wildly.
+- **Literal closing script tag inside JS** (even in a comment) terminates the
+  script element early.
+- **Specificity fights.** Style through tokens; never restyle components inside
+  the media query.
+- **`prefers-reduced-motion`** must keep disabling smooth scroll and transitions.
+
+Essay-specific:
 
 - **Outline drift.** Editing the embedded outline after steps are written shifts
   every `a`/`b` range below the edit. Finalize the outline first; re-audit ranges
@@ -197,10 +225,18 @@ tags, specificity fights, `prefers-reduced-motion`) — plus essay-specific ones
 
 ## 7 · Verify before declaring done
 
-1–5 of `code-explainer` §6 (tag balance, JS syntax via
-`node -e "new Function(src)"`, zero console-audit warnings, contrast pass in both
-themes, zero external requests except outbound reference links) — plus:
-
+1. Tag balance: `grep -o "<div[ >]" | wc -l` vs `</div>` for div/section/table/span/
+   code/pre/ul/li/button — mismatches from void elements (`input`, `meta`, `link`)
+   and tags mentioned inside comments are false positives; check them before fixing.
+2. JS syntax: extract each `<script>` block and run it through
+   `node -e "new Function(src)"`.
+3. Open the page (or reason through it) and check the console: the page warns
+   about terms missing `data-tip`, terms pointing at missing glossary ids, broken
+   in-page anchors, and step ranges outside the outline. Zero warnings expected.
+4. Contrast pass: both themes — dark panel text, tooltip bubbles, pills. Anything
+   styled with a hand-picked color instead of a token is suspect.
+5. Confirm zero external requests (no `http` in `src=`/`href=` except reference
+   links that are meant to leave the page).
 6. Outline audit re-run against the embedded copy: IDs unique, relation targets
    exist, every ¶ mapped or logged, step `a`/`b` ranges within the outline's line
    count, every `[steelman]`/`[unstated]` node appears in the stress-test section.
