@@ -10,6 +10,10 @@ This guide is intended as a standalone alternative to reading the full text — 
 
 If --community and/or --tradition flags are provided, use those values. Otherwise, infer the most appropriate audience and comparative tradition from the content of the document. If neither can be inferred, write the guide for a general intellectually engaged audience and omit the comparative connections section.
 
+## Before writing
+
+Read the whole source first, in parts if it is long, and work from the file itself rather than from memory of the text. Everything the guide attributes to the author must be in the source. If any part of the source could not be read, say which part at the top of the guide.
+
 ## Structure
 
 ### 1. Introduction
@@ -27,6 +31,8 @@ A short section (one paragraph) that:
 - Names their approach and what makes it distinctive within their field
 - Positions them honestly relative to mainstream scholarship (e.g., heterodox, minority view, novel synthesis)
 - Tells the reader what kind of reading they're getting
+
+Take these facts from the source itself (front and back matter, the author's own statements) and from what is reliably known about the author. Where unsure, say so or leave the point out. Never invent an affiliation or a standing in the field.
 
 ### 4. The Central Argument
 Present the book's overarching thesis in layers:
@@ -51,7 +57,7 @@ For EACH chapter (including preface/introduction if substantive), provide:
 - Where possible, include a concrete comparison or contrast
 
 **Key Stories** — The most important illustrative stories, examples, or case studies from the chapter. For each:
-- Include page references
+- Include page references if the source carries page numbers; otherwise cite the chapter or section heading
 - Retell the story briefly but completely enough to discuss
 - Highlight the author's specific interpretation (which may differ from the conventional reading)
 
@@ -86,8 +92,8 @@ An alphabetized or thematically organized glossary of all major terms from the b
 - Favor bold, clear restatement over cautious academic paraphrase.
 - Use vivid analogies (jazz, martial arts, cooking — whatever fits) to make abstract concepts tangible.
 - Discussion questions should feel like prompts from a skilled facilitator, not exam questions.
-- Include page references for key stories and claims so readers can go deeper.
+- Include page references for key stories and claims so readers can go deeper. If the source has no page numbers (plain text, Markdown, most e-books), cite the chapter or section heading instead; never supply a page number the source does not show.
 - The guide should be self-sufficient: someone who reads only this guide should be able to participate meaningfully in a discussion of the book.
 
 ## Output
-Save the completed engagement guide as a new file in the same directory as the source document, named: "[Document Title] — Engagement Guide.md"
+Save the completed engagement guide as a new file in the same directory as the source document, named: "[Document Title] — Engagement Guide.md". Replace any character a filename cannot hold (such as `:` `/` `?` `*`) with a hyphen. If a file of that name already exists, ask before overwriting it. If the source was pasted rather than given as a file, save to the working directory.
