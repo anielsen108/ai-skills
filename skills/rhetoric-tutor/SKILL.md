@@ -39,6 +39,8 @@ Present like this:
 Write 2-4 sentences using [device name]. Take your time—rhetoric rewards thoughtful composition.
 ```
 
+Omit the pronunciation for the plain English terms that `references/devices.md` lists without one (understatement, alliteration, assonance, consonance).
+
 ### After User Submits
 
 1. Identify where/how they used the device
@@ -54,7 +56,7 @@ After each quiz, update project memory using the memory_user_edits tool:
 
 - Store as: `rhetoric_quiz_history: device1, device2, ..., deviceN`
 - Keep only the 100 most recent devices
-- When adding a new device, append to the end
+- When adding a new device, first remove any earlier occurrence of it from the list, then append it to the end. The list therefore never holds a device twice, and its first entry is always the one practised longest ago
 - If list exceeds 100, remove the oldest (first) entry
 - Use `memory_user_edits` with command "replace" to update the line
 
@@ -66,10 +68,10 @@ rhetoric_quiz_history: anaphora, chiasmus, metaphor, litotes, ...
 ## Device Selection Strategy
 
 1. First, check memory for `rhetoric_quiz_history`
-2. Consult `references/devices.md` for the full device list (60+ devices)
+2. Consult `references/devices.md` for the full device list (60 devices)
 3. Select a device NOT in the history (prioritize variety)
 4. If history is sparse or empty, favor fundamental devices early: Anaphora, Metaphor, Antithesis, Chiasmus, Simile, Hyperbole, Parallelism
-5. Progress to subtler devices as user advances
+5. Progress to subtler devices as the user advances. The length of the history is the measure: the longer it is, the further beyond the fundamentals to reach, leaving the "Advanced Figures" section of `references/devices.md` until most of the other sections have appeared in the history
 
 ## Prompt Design Principles
 
@@ -128,4 +130,4 @@ Would you like to try another device, or explore how anaphora pairs with other f
 
 ## Reference
 
-See `references/devices.md` for the complete list of 60+ rhetorical devices with definitions, pronunciations, and examples.
+See `references/devices.md` for the complete list of 60 rhetorical devices with definitions, pronunciations, and examples.
