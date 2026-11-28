@@ -50,24 +50,24 @@ If a video-making skill is listed in the session, load it first; its rendering r
 
 - **One idea per board.** If a board needs two different drawings, it is two boards.
 - **Give the worked example the most time.** Most sources have one passage with real motion in it (an algorithm running, a process unfolding). Animate it for real: compute the trace in code, assert the final result, and drive the drawing from the computed steps. Everything else is mostly static structure appearing piece by piece.
-- **Captions are the narration.** Two or three captions per board, one or two short sentences each, at most about 30 words (three lines). Write them in your own words; do not quote the source at length. A caption starts at a nominal time `t0` and lasts until the next one.
+- **Captions are the narration.** Two or three captions per board, one or two short sentences each, at most about 30 words (three lines). Write them in your own words; do not quote the source at length. A caption starts at a nominal time `t0` and lasts until the next one. Each board's first caption starts at 0, because the board's clock begins at its first caption.
 - **Nominal timing.** Allow 4 to 6 nominal seconds per caption. Reveal one element at a time with `ramp`, about 0.5 to 0.8 nominal seconds apart.
 - **Reveal each element inside the caption that talks about it.** Each caption's stretch of nominal time is stretched as a unit to fill its window, so anything timed between a caption's `t0` and the next caption's `t0` stays in step with that caption's voice. An element that appears during the wrong caption will be seen before or after it is mentioned.
 - **Fixed colour meanings.** Ink for the neutral drawing, plus two accents that mean the same thing on every board (for example blue for what is public or offered, red for what is hidden, wrong or changing). Never use an accent decoratively.
 - **Check every on-screen claim against the source.** Anything that comes from outside the source (a date the document does not state, what happened afterwards) is either labelled on screen as an added note or left out.
 - **Text sizes** in panel coordinates (1700 x 740): small notes 22 to 26, labels 28 to 34, key terms 38 to 56, title 92. Leave 40 px clear of the panel edge.
-- **`SAY`** maps written forms to spoken forms for anything the voice would mangle: identifiers with underscores, acronyms, version numbers (`'Polish_gen': 'Polish gen'`, `'SIMULA 67': 'Simula sixty-seven'`).
+- **`SAY`** maps whole written words or phrases to spoken forms for anything the voice would mangle: identifiers with underscores, acronyms, version numbers (`'Polish_gen': 'Polish gen'`, `'SIMULA 67': 'Simula sixty-seven'`).
 
 ## Voice notes
 
 - The voice is Kokoro, run locally through `kokoro-onnx`. `build.py voice` downloads the two model files (about 350 MB) from the project's GitHub release on first use.
 - Default voice `af_heart` at speed 0.92. Others worth offering: `am_michael`, `bm_george`, `bf_emma`. Changing voice or speed changes sentence lengths, so rerun `voice` and re-render.
-- If the model cannot be downloaded, say so plainly and ask whether a silent cut is wanted. Do not substitute a different voice engine without saying.
+- If the model cannot be downloaded, say so plainly and ask whether a silent cut is wanted. `python3 build.py voice --silent` plans the same windows from reading time without the model, and `finish` then writes the picture with no sound track. Do not substitute a different voice engine without saying.
 - The session cannot hear the track. Sync is verified by measurement only. Say this when delivering.
 
 ## Changing a finished video
 
-- Caption wording or `SAY` changed: rerun `voice`, re-render only the boards whose windows changed, then `finish`.
+- Caption wording or `SAY` changed: rerun `voice`, re-render the boards it lists under "boards to re-render", then `finish`.
 - One board's drawing changed: re-render that board, then `finish`.
 - Slower overall: raise `PAUSE` (more silence) or `SLOW` (slower drawing), rerun `voice`, re-render.
 
@@ -290,7 +290,7 @@ def wrap(txt, font, maxw):
 
 ```python
 #!/usr/bin/env python3
-"""build.py proof <scene#> <nominal_t> <out.png> | voice | scene <scene#> | finish <out.mp4>"""
+"""build.py proof <scene#> <nominal_t> <out.png> | voice [--silent] | scene <scene#> | finish <out.mp4>"""
 import json, os, re, subprocess, sys
 import numpy as np, skia, soundfile as sf
 from kit import *
@@ -299,32 +299,64 @@ from scenes import SCENES, SAY
 SLOW = 2.0     # picture runs at 1/SLOW of the nominal timings written in scenes.py
 LEAD = 0.5     # seconds between a caption appearing and its first sentence
 PAUSE = 2.0    # minimum silence after every sentence
+WPS = 2.5      # words per second assumed when planning a silent cut
+ABBR = {'dr', 'mr', 'mrs', 'ms', 'prof', 'st', 'vs', 'etc', 'e.g', 'i.e', 'cf', 'fig', 'vol', 'u.s', 'u.k'}
 VOICE, SPEED, SR = 'af_heart', 0.92, 24000
 MODEL = os.path.expanduser('~/tts_model')
 URL = 'https://github.com/thewh1teagle/kokoro-onnx/releases/download/model-files-v1.0/'
 ENC = ['-c:v', 'libx264', '-crf', '18', '-preset', 'veryfast', '-pix_fmt', 'yuv420p', '-r', str(FPS), '-video_track_timescale', '15360']
 
 
-def voice():
+def sentences(text):
+    """Split after . ! ? but not after an abbreviation (Dr., U.S.) or a single initial (A. Author)."""
+    out, cur = [], ''
+    for part in re.split(r'(?<=[.!?])\s+', text.strip()):
+        cur = (cur + ' ' + part).strip()
+        last = cur.split()[-1][:-1].lower() if cur.endswith('.') else ''
+        if last in ABBR or (len(last) == 1 and last.isalpha()):
+            continue
+        out.append(cur)
+        cur = ''
+    return out + ([cur] if cur else [])
+
+
+def spoken(sent):
+    """Apply SAY to whole words only, so 'ADT' does not rewrite 'BADTASTE'."""
+    for a, b in SAY.items():
+        sent = re.sub(r'(?<![A-Za-z0-9_])' + re.escape(a) + r'(?![A-Za-z0-9_])', lambda m: b, sent)
+    return sent
+
+
+def voice(silent=False):
     """One clip per sentence, then a window per caption: long enough for the picture at 1/SLOW AND for
-    its sentences with PAUSE after each. Spare time is shared equally after the sentences."""
+    its sentences with PAUSE after each. Spare time is shared equally after the sentences.
+    With --silent no model is loaded and no sound is made: each sentence is given its reading time."""
     os.makedirs('vo', exist_ok=True)
-    os.makedirs(MODEL, exist_ok=True)
-    for f in ('kokoro-v1.0.onnx', 'voices-v1.0.bin'):
-        if not os.path.exists(os.path.join(MODEL, f)):
-            subprocess.run(['curl', '-sfL', '-o', os.path.join(MODEL, f), URL + f], check=True)
-    from kokoro_onnx import Kokoro
-    k = Kokoro(os.path.join(MODEL, 'kokoro-v1.0.onnx'), os.path.join(MODEL, 'voices-v1.0.bin'))
+    if not silent:
+        os.makedirs(MODEL, exist_ok=True)
+        for f in ('kokoro-v1.0.onnx', 'voices-v1.0.bin'):
+            dst = os.path.join(MODEL, f)
+            if not os.path.exists(dst):     # download under another name, so a cut-off download is not taken for the model
+                subprocess.run(['curl', '-sfL', '-o', dst + '.part', URL + f], check=True)
+                os.replace(dst + '.part', dst)
+        from kokoro_onnx import Kokoro
+        k = Kokoro(os.path.join(MODEL, 'kokoro-v1.0.onnx'), os.path.join(MODEL, 'voices-v1.0.bin'))
+    try:
+        old = json.load(open('vo/plan.json'))['scenes']
+    except (OSError, ValueError, KeyError):
+        old = []
     plan, start = [], 0
     for si, sc in enumerate(SCENES):
+        assert sc['caps'][0][0] == 0, 'scene %d: the first caption must start at 0' % (si + 1)
         segs = []
         for ci, (t0, text) in enumerate(sc['caps']):
             t1 = sc['caps'][ci + 1][0] if ci + 1 < len(sc['caps']) else sc['dur']
             clips = []
-            for j, sent in enumerate(x for x in re.split(r'(?<=[.!?])\s+', text.strip()) if x):
-                for a, b in SAY.items():
-                    sent = sent.replace(a, b)
-                x, sr = k.create(sent, voice=VOICE, speed=SPEED, lang='en-us')
+            for j, sent in enumerate(sentences(text)):
+                if silent:
+                    clips.append([None, len(sent.split()) / WPS])
+                    continue
+                x, sr = k.create(spoken(sent), voice=VOICE, speed=SPEED, lang='en-us')
                 assert sr == SR
                 nz = np.nonzero(np.abs(x) > .004)[0]
                 x = x[max(0, nz[0] - 240): nz[-1] + 480]
@@ -338,10 +370,14 @@ def voice():
             print('scene %d caption %d: window %.1fs, %d sentence(s), %.1fs after each%s' % (
                 si + 1, ci, frames / FPS, len(clips), gap, '  (held longer to fit)' if frames / FPS > SLOW * (t1 - t0) + .05 else ''))
         n = sum(g['frames'] for g in segs)
-        plan.append(dict(start=start, frames=n, segs=segs))
+        plan.append(dict(start=start, frames=n, segs=segs, caps=[list(c) for c in sc['caps']]))
         start += n
-    json.dump(dict(total=start, scenes=plan), open('vo/plan.json', 'w'))
-    print('running time %.1fs' % (start / FPS))
+    json.dump(dict(total=start, silent=silent, scenes=plan), open('vo/plan.json', 'w'))
+    print('running time %.1fs%s' % (start / FPS, '  (silent cut)' if silent else ''))
+    # a board's picture depends on its caption text and its windows: list the boards this run has made stale
+    look = lambda p: (p.get('caps'), [g['frames'] for g in p['segs']])
+    stale = [i + 1 for i, p in enumerate(plan) if i >= len(old) or look(old[i]) != look(p)]
+    print('boards to re-render: %s' % (' '.join(map(str, stale)) or 'none'))
 
 
 def scene_time(segs, fr):
@@ -381,7 +417,7 @@ def draw(surface, paper, si, fr, t):
 def main():
     cmd = sys.argv[1]
     if cmd == 'voice':
-        return voice()
+        return voice('--silent' in sys.argv)
     surface, paper = skia.Surface(W, H), make_paper()
     if cmd == 'proof':
         si, t = int(sys.argv[2]) - 1, float(sys.argv[3])
@@ -404,6 +440,11 @@ def main():
         os.replace(tmp, fin)     # a stopped render leaves only the .tmp name
         print('ok', fin)
     elif cmd == 'finish':
+        open('out/list.txt', 'w').write(''.join("file 's%02d.mp4'\n" % (i + 1) for i in range(len(SCENES))))
+        subprocess.run(['ffmpeg', '-y', '-loglevel', 'error', '-f', 'concat', '-safe', '0', '-i', 'out/list.txt', '-c', 'copy', 'out/picture.mp4'], check=True)
+        if plan.get('silent'):
+            subprocess.run(['ffmpeg', '-y', '-loglevel', 'error', '-i', 'out/picture.mp4', '-c', 'copy', '-movflags', '+faststart', sys.argv[2]], check=True)
+            return print('%s: %.1fs, silent cut, no sound track' % (sys.argv[2], plan['total'] / FPS))
         spf = SR // FPS
         track, gaps = np.zeros(plan['total'] * spf, np.float32), []
         for sp in plan['scenes']:
@@ -418,8 +459,6 @@ def main():
                     gaps.append(g['gap'])
                 f += g['frames']
         sf.write('vo/track.wav', track * (.89 / float(np.abs(track).max())), SR, subtype='PCM_16')
-        open('out/list.txt', 'w').write(''.join("file 's%02d.mp4'\n" % (i + 1) for i in range(len(SCENES))))
-        subprocess.run(['ffmpeg', '-y', '-loglevel', 'error', '-f', 'concat', '-safe', '0', '-i', 'out/list.txt', '-c', 'copy', 'out/picture.mp4'], check=True)
         subprocess.run(['ffmpeg', '-y', '-loglevel', 'error', '-i', 'out/picture.mp4', '-i', 'vo/track.wav', '-map', '0:v', '-map', '1:a',
                         '-c:v', 'copy', '-c:a', 'aac', '-b:a', '160k', '-movflags', '+faststart', sys.argv[2]], check=True)
         print('%s: %.1fs, %d sentences, silence after a sentence min %.2fs median %.2fs' % (
