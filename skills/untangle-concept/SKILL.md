@@ -1,6 +1,6 @@
 ---
-name: untangle
-description: Decompose a tangled concept into its overlapping senses and the dimensions that distinguish them. Use when someone is confused because a single word means several different-but-related things (not homonyms like "bat"), when a debate is stuck because participants use the same term differently, when a user asks "what do people actually mean by X?", asks to "untangle" or "disambiguate" a concept, says "people use X to mean different things", or wants to clarify which sense of a concept matters in their context. Also use when user invokes "untangle", "conceptual variance decomposition", or "explicative regression" by name.
+name: untangle-concept
+description: Decompose a tangled concept into its overlapping senses and the dimensions that distinguish them. Use when someone is confused because a single word means several different-but-related things (not homonyms like "bat"), when a debate is stuck because participants use the same term differently, when a user asks "what do people actually mean by X?", asks to "untangle" or "disambiguate" a concept, says "people use X to mean different things", or wants to clarify which sense of a concept matters in their context. Also use when user invokes "untangle-concepts", "conceptual variance decomposition", or "explicative regression" by name.
 ---
 
 # Untangle Concepts

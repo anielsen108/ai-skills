@@ -19,6 +19,7 @@ Or in two steps:
 
 | Command | What it does |
 | --- | --- |
+| `/ari:animatic-voice` | Make an animatic-style explainer video with synthetic voiceover from a paper, essay or concept |
 | `/ari:alignment-briefing` | alignment-briefing diagnoses how a passage participates in competitive sensemaking |
 | `/ari:code-explainer` | Build a self-contained interactive HTML explainer ("field guide") for .NET source files |
 | `/ari:diagram-playground` | Interview the user to identify diagram elements, topology, geometric constraints, and allowed degrees of freedom; then generate a constrained… |
@@ -31,7 +32,7 @@ Or in two steps:
 | `/ari:rhetoric-chapter` | Generate PDF chapters about rhetorical devices styled after the Prestwick House handbook (Rhetorical Devices - A Handbook and Activities for… |
 | `/ari:rhetoric-tutor` | Interactive rhetoric tutor that teaches rhetorical devices through writing practice |
 | `/ari:stage-mapping` | Annotate personal narratives, interview transcripts, or written reflections with markers from adult developmental frameworks (Kegan, Cook-Greuter,… |
-| `/ari:untangle` | Decompose a tangled concept into its overlapping senses and the dimensions that distinguish them |
+| `/ari:untangle-concept` | Decompose a tangled concept into its overlapping senses and the dimensions that distinguish them |
 | `/ari:voice-practice` | Generate tailored voice practice routines from a desired voice quality description |
 | `/ari:voter-quiz` | Build a personalized, shareable interactive voter quiz for any specific election and location |
 
@@ -54,7 +55,6 @@ This repository absorbs `anielsen108/claude-skills-public` and the skills that p
 | `oxford-review` | oxford-literary-review, explore-writing-reviewer, explore-writing-rhetoric/skill.md |
 | `rhetoric-analysis` | rhetorical-analysis |
 | `performance-markup` | performance-mark-up |
-| `untangle` | untangle-concept |
 | `voice-practice` | voice-practice-builder |
 | `diagram-playground` | diagram-playground-skill (constrained-diagram-playground) |
 | `stage-mapping` | developmental-stage-mapping |
