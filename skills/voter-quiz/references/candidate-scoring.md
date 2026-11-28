@@ -6,17 +6,17 @@ Detailed guidance for the CANDIDATES object.
 
 ```javascript
 {
-  name: 'Jared Huffman',
+  name: 'Marguerite Okonkwo-Hale',     // from the worked example; its people are invented
   party: 'D',                          // see party codes below
-  desc: 'U.S. Representative (incumbent)',  // ballot designation
+  desc: 'State Treasurer',             // ballot designation
   viable: true,                        // optional, defaults to true
   s: {                                 // axis scores, -100 to +100
-    progressive: 65,
-    taxServices: 60,
-    transit: 70,
-    environment: 80,
-    yimby: 30,
-    safetyHawk: -20
+    progressive: 55,
+    taxServices: 55,
+    environment: 60,
+    yimby: 35,
+    transit: 50,
+    safetyHawk: -10
   }
 }
 ```
@@ -25,17 +25,15 @@ For nonpartisan races (judges, school board, county supervisor, etc.), set `part
 
 ## Party Codes
 
-The template's `PARTIES` block maps each code to the label the ballot prints. The worked example holds California's:
+The template's `PARTIES` block maps each code to the label the ballot prints. The worked example holds these:
 
 | Code   | Display          |
 |--------|------------------|
 | `D`    | Democratic       |
 | `R`    | Republican       |
 | `G`    | Green            |
-| `P&F`  | Peace and Freedom |
 | `L`    | Libertarian      |
-| `AI`   | American Independent |
-| `NPP`  | No Party Preference |
+| `I`    | Independent      |
 | `''`   | (no party shown) |
 
 Replace the block with the parties on this ballot.
@@ -159,33 +157,17 @@ Organize by race key. The worked example uses these; name yours for the offices 
 
 ```javascript
 const CANDIDATES = {
-  // Federal
-  cd2: [...],          // US House, district 2
-  cd1: [...],          // US House, district 1
-  
-  // State partisan
+  // State
   governor: [...],
-  ltgov: [...],
-  sos: [...],          // Secretary of State
-  controller: [...],
-  treasurer: [...],
-  ag: [...],           // Attorney General
-  insurance: [...],    // Insurance Commissioner
-  boe2: [...],         // State Board of Equalization, district 2
-  
-  // State legislature
-  ss2: [...],          // State Senate, district 2
-  ad12: [...],         // State Assembly, district 12
-  
-  // Nonpartisan state
-  suptpi: [...],       // Superintendent of Public Instruction
-  
+  hd14: [...],         // State Representative, district 14
+
   // County
-  sup2: [...],         // County Supervisor, district 2
-  
-  // Local (city, school board, etc.) — name freely
-  citycouncil: [...],
-  schoolboard: [...],
+  sheriff: [...],
+  boeB: [...],         // County Board of Education, Seat B
+
+  // City
+  mayor: [...],
+  ward3: [...],        // City Council, Ward 3
 };
 ```
 
@@ -197,15 +179,14 @@ For seats with only one candidate filed (no race), use:
 
 ```javascript
 const UNCONTESTED = {
-  judge10: { 
-    name: 'David Kim', 
-    desc: 'Superior Court Commissioner — only candidate' 
+  assessor: {
+    name: 'Miriam Ostrander',
+    desc: 'County Assessor (incumbent) — only candidate'
   },
-  csupt: { 
-    name: 'Amie Carter', 
-    desc: 'County Superintendent of Schools (incumbent) — only candidate' 
+  clerk: {
+    name: 'Jonas Whitfield',
+    desc: 'Deputy County Clerk — only candidate'
   },
-  // ...
 };
 ```
 

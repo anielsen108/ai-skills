@@ -20,8 +20,10 @@ CUSTOMIZATION POINTS (search for "CUSTOMIZE:"), in file order:
   9. MEASURES array        — ballot measures with direct-question mappings
  10. RACE_GROUPS array     — which races to display, in what order and section
 
-The data between the CUSTOMIZE markers is a worked example (Petaluma,
-California, June 2026). Replace all of it. Everything else (CSS, the engine
+The data between the CUSTOMIZE markers is a worked example: a general
+election in the city of Harrowmere, Tessaly County, state of Westmark.
+The place, the people and the measures are all invented. Replace all of
+it. Everything else (CSS, the engine
 below the data: scoring, reasons, viable filter, results, cheat sheet) reads
 only those blocks and names no place, party, office or axis of its own.
 The page title, the welcome text and the download filename are built from
@@ -578,7 +580,8 @@ See the SKILL.md and references/ files for full design guidance.
 
 <script>
 //==============================================================
-// VOTER QUIZ — DATA (worked example: Petaluma, California, June 2, 2026 primary)
+// VOTER QUIZ — DATA (worked example: Harrowmere, Tessaly County, a November
+// 2026 general election. The place, people and measures are invented.)
 //==============================================================
 
 // ==============================================================
@@ -610,21 +613,20 @@ const AXES = {
 // - any further keys you need, usually district numbers. Each is
 //   available in RACE_GROUPS titles and slate keys as {area.KEY}, and a
 //   numeric one also as {area.KEYOrd} (2 → "nd"). The example uses
-//   cd / ad / sup for its congressional, assembly and supervisor
-//   districts; another ballot might use ward, precinct or schoolDistrict.
+//   hd / ward for its state house district and city ward; another
+//   ballot might use cd, precinct or schoolDistrict.
 // ==============================================================
 const AREA = {
-  id: 'petaluma',
-  label: 'Petaluma',
-  meta: 'CD-2 · SD-2 · AD-12 · Sup-D2',
-  cd: 2,
-  ad: 12,
-  sup: 2
+  id: 'harrowmere',
+  label: 'Harrowmere',
+  meta: 'House District 14 · Ward 3',
+  hd: 14,
+  ward: 3
 };
 
 // ==============================================================
 // CUSTOMIZE: Election labels and links
-// - ELECTION_LABEL: shown in results masthead (e.g. "June 2, 2026 · Sonoma County")
+// - ELECTION_LABEL: shown in results masthead (e.g. "November 3, 2026 · Tessaly County")
 // - ELECTION_DATE_LONG: longer form for the welcome screen
 // - VERIFY_URL: link to the official voter information guide
 // - RESEARCHED_ON: the date the candidate positions were researched
@@ -632,14 +634,15 @@ const AREA = {
 //   results. Rewrite its second sentence to say how THIS election
 //   works and who was left out of matching as not viable.
 // ==============================================================
-const ELECTION_LABEL = 'June 2, 2026 · Sonoma County';
-const ELECTION_DATE_LONG = 'Statewide Direct Primary · Tuesday June 2, 2026';
-const VERIFY_URL = 'https://sonomacounty.gov/administrative-support-and-fiscal-services/registrar-of-voters/elections/june-2-2026-statewide-direct-primary-election';
-const RESEARCHED_ON = 'MONTH YEAR';   // replace: when the positions were researched
+const ELECTION_LABEL = 'November 3, 2026 · Tessaly County';
+const ELECTION_DATE_LONG = 'General Election · Tuesday November 3, 2026';
+const VERIFY_URL = 'https://example.org/tessaly-county/elections';
+const RESEARCHED_ON = 'September 2026';
 const DISCLAIMER_HTML = `
+  <strong>This is the template's example.</strong> Harrowmere, Tessaly County, their candidates and their measures are invented.
   <strong>About these recommendations.</strong> Matches are computed by mapping your quiz answers to the publicly known positions of each candidate, as researched in ${RESEARCHED_ON}; they are estimates.
-  <strong>Recommendations are limited to candidates considered viable in California's top-two primary</strong>
-  (major-party candidates with institutional backing and a realistic shot at advancing to November) — third-party and minor candidates are excluded by default.
+  <strong>Recommendations are limited to candidates considered viable.</strong>
+  Most of these races go to whoever gets the most votes, so a candidate with no realistic chance of winning is listed on the race card but not matched. The mayor's race is ranked-choice, so every candidate in it is matched.
   For very local races, public position data is limited — please read the candidate statements in your
   <a href="${VERIFY_URL}" target="_blank" style="color: var(--accent);">official Voter Information Guide</a>
   before voting. This quiz is not affiliated with any campaign or political party.
@@ -654,10 +657,8 @@ const PARTIES = {
   'D': 'Democratic',
   'R': 'Republican',
   'G': 'Green',
-  'P&F': 'Peace & Freedom',
   'L': 'Libertarian',
-  'AI': 'American Indep.',
-  'NPP': 'No Party Preference'
+  'I': 'Independent'
 };
 
 // ==============================================================
@@ -691,41 +692,36 @@ const BALLOT_CHOICES = [];
 // See references/question-design.md for full guidance.
 // ==============================================================
 const QUESTIONS = [
-  // HOUSING (2) — broad yimby + intensity (matters for AD-12)
-  { c: 'Housing & Cost of Living', q: 'More housing should be built in Petaluma.',                            d: { yimby: 8, progressive: 2 } },
-  { c: 'Housing & Cost of Living', q: 'Single-family neighborhoods should allow duplexes and ADUs by right.', d: { yimby: 10, progressive: 4 } },
+  // HOUSING (3): two for, one against. Decides the mayor and council races.
+  { c: 'Housing & Cost of Living', q: "Apartment buildings should be allowed within half a mile of Harrowmere's rail stations.", d: { yimby: 10, transit: 3 } },
+  { c: 'Housing & Cost of Living', q: 'Single-family neighborhoods should allow duplexes by right.',               d: { yimby: 8, progressive: 3 } },
+  { c: 'Housing & Cost of Living', q: 'Harrowmere should keep its 35-foot height limit on new buildings.',         d: { yimby: -8 } },
 
-  // ENVIRONMENT (2) — Sonoma-salient + ag tie-in (matters for AD-12, BoE, Measure B)
-  { c: 'Environment & Climate',    q: 'Wildfire prevention spending should be increased.',                    d: { environment: 6, taxServices: 4 } },
-  { c: 'Environment & Climate',    q: 'Pesticide use in agriculture should be more strictly regulated.',      d: { environment: 8, progressive: 4 } },
+  // ENVIRONMENT (2): opposing pair
+  { c: 'Environment & Climate',    q: 'Westmark should close its coal-fired power plants by 2032.',                d: { environment: 10, progressive: 4 } },
+  { c: 'Environment & Climate',    q: 'The Tessaly River wetlands should be opened to industrial development.',    d: { environment: -8 } },
 
-  // TRANSPORTATION (2) — opposing pair, drives Measure B
-  { c: 'Transportation',           q: 'The SMART train should be expanded and continued.',                    d: { transit: 10, environment: 4 } },
-  { c: 'Transportation',           q: 'Highways should be widened to reduce traffic.',                        d: { transit: -6, environment: -4 } },
+  // TRANSPORTATION (2): opposing pair. The first decides Measure C.
+  { c: 'Transportation',           q: 'The light rail line should be extended to the airport.',                    d: { transit: 10, environment: 3, taxServices: 3 } },
+  { c: 'Transportation',           q: 'Route 9 should be widened to six lanes.',                                   d: { transit: -6, environment: -4 } },
 
-  // PUBLIC SAFETY (2) — sheriff base + reform contrast
-  { c: 'Public Safety',            q: 'The Sonoma County Sheriff should get more funding.',                   d: { safetyHawk: 8, progressive: -4 } },
-  { c: 'Public Safety',            q: 'Mental health teams (not police) should respond to most crisis calls.',d: { safetyHawk: -6, progressive: 6 } },
+  // PUBLIC SAFETY (3): one for, two against. Decides the sheriff's race and the retention vote.
+  { c: 'Public Safety',            q: 'The Tessaly County Sheriff should get more funding.',                       d: { safetyHawk: 8, progressive: -4 } },
+  { c: 'Public Safety',            q: 'Mental health teams (not police) should respond to most crisis calls.',     d: { safetyHawk: -6, progressive: 6 } },
+  { c: 'Public Safety',            q: 'Cash bail should be ended for nonviolent offenses.',                        d: { safetyHawk: -8, progressive: 5 } },
 
-  // ECONOMY & TAXES (1) — specific tax policy
-  { c: 'Economy & Taxes',          q: 'Top earners should pay higher state taxes.',                           d: { progressive: 8, taxServices: 8 } },
+  // TAXES (3): two for, one against. The third decides Question 2.
+  { c: 'Economy & Taxes',          q: 'Top earners should pay a higher state income tax.',                         d: { progressive: 8, taxServices: 8 } },
+  { c: 'Economy & Taxes',          q: 'County property tax rates should be cut.',                                  d: { taxServices: -8, progressive: -3 } },
+  { c: 'Economy & Taxes',          q: 'Harrowmere should keep its 1% tax on restaurant meals.',                    d: { taxServices: 6 } },
 
-  // HEALTHCARE (1)
-  { c: 'Healthcare',               q: 'California should move toward single-payer healthcare.',               d: { progressive: 10, taxServices: 6 } },
+  // EDUCATION (2): opposing pair. Decides the Board of Education seat.
+  { c: 'Education',                q: 'K–12 schools should get more state funding.',                               d: { progressive: 6, taxServices: 6 } },
+  { c: 'Education',                q: 'More charter schools should be allowed.',                                   d: { progressive: -6 } },
 
-  // EDUCATION (2) — sharp contrast pair, drives SPI race
-  { c: 'Education',                q: 'K–12 schools should get more state funding.',                          d: { progressive: 6, taxServices: 6 } },
-  { c: 'Education',                q: 'More charter schools should be allowed.',                              d: { progressive: -6 } },
-
-  // GOVERNMENT & REFORM (1) — clean conservative-direction signal
-  { c: 'Government & Reform',      q: 'Voter ID should be required.',                                         d: { progressive: -6 } },
-
-  // SOCIAL (1) — Sonoma sanctuary salience
-  { c: 'Social Issues',            q: 'Local police should NOT cooperate with federal immigration enforcement.', d: { progressive: 8 } },
-
-  // AGRICULTURE & LOCAL (2) — Sonoma-specific
-  { c: 'Agriculture & Local',      q: 'Cannabis cultivation rules should be loosened to allow more growers.', d: { progressive: 4 } },
-  { c: 'Agriculture & Local',      q: 'Dairy farms should face stricter environmental rules.',                d: { environment: 8, progressive: 4 } },
+  // GOVERNMENT (2): opposing pair on the main axis
+  { c: 'Government & Reform',      q: 'Voters should have to show photo ID at the polls.',                         d: { progressive: -6 } },
+  { c: 'Government & Reform',      q: 'Harrowmere police should stay out of federal immigration enforcement.',     d: { progressive: 8, safetyHawk: -3 } },
 ];
 
 // A voter who answers fewer questions than this gets no recommendations.
@@ -735,7 +731,7 @@ const MIN_ANSWERS = Math.max(3, Math.ceil(QUESTIONS.length * 0.3));
 // Each candidate has scores on the axes declared in AXES. In the example:
 // progressive: -100 (very conservative) to +100 (very progressive)
 // taxServices: how much they support taxing-and-spending
-// transit: how supportive of transit/SMART
+// transit: how supportive of public transit
 // environment: how strongly pro-environment
 // yimby: how supportive of pro-housing density policies
 // safetyHawk: how police-and-prosecution oriented
@@ -762,187 +758,50 @@ const MIN_ANSWERS = Math.max(3, Math.ceil(QUESTIONS.length * 0.3));
 // See references/candidate-scoring.md for full scoring rubric.
 // ==============================================================
 const CANDIDATES = {
-  // -------- FEDERAL ---------
-  cd1: [
-    { name: 'Mike McGuire',       party: 'D', desc: 'CA State Senator', s: { progressive: 50, taxServices: 50, transit: 60, environment: 60, yimby: 40, safetyHawk: 0 } },
-    { name: 'Audrey Denney',      party: 'D', desc: 'Educator/Nonprofit Consultant', s: { progressive: 55, taxServices: 50, transit: 50, environment: 60, yimby: 30, safetyHawk: -10 } },
-    { name: 'Janice Karrman',     party: 'D', desc: 'Retired Wine Broker', viable: false, s: { progressive: 35, taxServices: 30, transit: 30, environment: 40, yimby: 20, safetyHawk: 0 } },
-    { name: 'Timothy Sean Kelly', party: 'NPP', desc: 'Housing Attorney/Educator', s: { progressive: 30, taxServices: 30, transit: 30, environment: 40, yimby: 50, safetyHawk: -10 } },
-    { name: 'James Gallagher',    party: 'R', desc: 'Farmer/State Assemblyman', s: { progressive: -55, taxServices: -50, transit: -30, environment: -40, yimby: -10, safetyHawk: 50 } },
-    { name: 'Richard T. Minner',  party: 'NPP', desc: 'Software Architect', viable: false, s: { progressive: 0, taxServices: 0, transit: 0, environment: 10, yimby: 10, safetyHawk: 0 } },
-  ],
-  cd2: [
-    { name: 'Jared Huffman',         party: 'D', desc: 'U.S. Representative (incumbent)', s: { progressive: 65, taxServices: 60, transit: 70, environment: 80, yimby: 30, safetyHawk: -20 } },
-    { name: 'Rose Penelope Yee',     party: 'D', desc: 'Finance Businesswoman', s: { progressive: 30, taxServices: 30, transit: 40, environment: 40, yimby: 30, safetyHawk: 0 } },
-    { name: 'Nicolette Hahn Niman',  party: 'NPP', desc: 'Author/Rancher', s: { progressive: 20, taxServices: 10, transit: 20, environment: 70, yimby: -10, safetyHawk: 0 } },
-    { name: 'Gregory Burgess',       party: 'NPP', desc: 'Elder Caregiver', viable: false, s: { progressive: 10, taxServices: 10, transit: 20, environment: 30, yimby: 0, safetyHawk: 0 } },
-    { name: 'Robin Littau',          party: 'R', desc: 'School Board Member', s: { progressive: -55, taxServices: -50, transit: -30, environment: -40, yimby: -10, safetyHawk: 40 } },
-    { name: 'Paul Saulsbury',        party: 'R', desc: 'Mobile Crisis Clinician', s: { progressive: -30, taxServices: -20, transit: -10, environment: -10, yimby: 0, safetyHawk: 30 } },
-    { name: 'Tim Geist',             party: 'R', desc: 'Retired Researcher', viable: false, s: { progressive: -50, taxServices: -50, transit: -30, environment: -30, yimby: -10, safetyHawk: 40 } },
-    { name: 'Angelita Valles',       party: 'R', desc: 'Business Owner', viable: false, s: { progressive: -50, taxServices: -50, transit: -30, environment: -30, yimby: -10, safetyHawk: 40 } },
-  ],
-  cd4: [
-    { name: 'Mike Thompson',  party: 'D', desc: 'Member of Congress (incumbent)', s: { progressive: 45, taxServices: 50, transit: 50, environment: 60, yimby: 20, safetyHawk: 0 } },
-    { name: 'Eric Jones',     party: 'D', desc: 'Businessman/Nonprofit Executive', s: { progressive: 35, taxServices: 30, transit: 40, environment: 50, yimby: 30, safetyHawk: 0 } },
-    { name: 'John MacKenzie', party: 'R', desc: 'Registered Nurse', s: { progressive: -45, taxServices: -40, transit: -20, environment: -20, yimby: 0, safetyHawk: 30 } },
-    { name: 'Ray Riehle',     party: 'R', desc: 'Business Owner/Entrepreneur', s: { progressive: -50, taxServices: -50, transit: -30, environment: -30, yimby: 0, safetyHawk: 40 } },
-    { name: 'Sharon Brown',   party: 'R', desc: 'Registered Nurse', viable: false, s: { progressive: -45, taxServices: -45, transit: -20, environment: -20, yimby: 0, safetyHawk: 30 } },
-    { name: 'Jimih Jones',    party: 'R', desc: 'Parts Manager', viable: false, s: { progressive: -50, taxServices: -50, transit: -30, environment: -30, yimby: -10, safetyHawk: 40 } },
-    { name: 'Mandy Ghusar',   party: 'R', desc: 'LVN Nurse', viable: false, s: { progressive: -45, taxServices: -45, transit: -20, environment: -20, yimby: 0, safetyHawk: 30 } },
-    { name: 'Chuck Uribe',    party: 'R', desc: 'Public School Teacher', viable: false, s: { progressive: -40, taxServices: -30, transit: -10, environment: -10, yimby: 0, safetyHawk: 30 } },
-    { name: 'Thomas M. Roach',party: 'NPP', desc: '', viable: false, s: { progressive: 0, taxServices: 0, transit: 0, environment: 0, yimby: 0, safetyHawk: 0 } },
-  ],
-
-  // -------- GOVERNOR (top contenders only — narrow field) --------
+  // -------- GOVERNOR (three viable, two not) --------
   governor: [
-    { name: 'Katie Porter',         party: 'D', desc: 'Consumer Protection Advocate',                          s: { progressive: 65, taxServices: 60, transit: 50, environment: 70, yimby: 40, safetyHawk: -10 } },
-    { name: 'Tony K. Thurmond',     party: 'D', desc: 'CA Superintendent of Public Instruction',               s: { progressive: 55, taxServices: 60, transit: 40, environment: 60, yimby: 30, safetyHawk: -10 } },
-    { name: 'Tom Steyer',           party: 'D', desc: 'Climate Advocate',                                      s: { progressive: 50, taxServices: 50, transit: 50, environment: 80, yimby: 40, safetyHawk: 0 } },
-    { name: 'Antonio Villaraigosa', party: 'D', desc: 'Housing Affordability Advocate',                        s: { progressive: 25, taxServices: 30, transit: 50, environment: 40, yimby: 60, safetyHawk: 10 } },
-    { name: 'Xavier Becerra',       party: 'D', desc: 'Voting Rights Attorney',                                s: { progressive: 30, taxServices: 35, transit: 30, environment: 50, yimby: 30, safetyHawk: 0 } },
-    { name: 'Betty T. Yee',         party: 'D', desc: 'Family Care Navigator',                                 s: { progressive: 35, taxServices: 40, transit: 40, environment: 50, yimby: 25, safetyHawk: 0 } },
-    { name: 'Matt Mahan',           party: 'D', desc: 'Mayor, San Jose',                                       s: { progressive: 15, taxServices: 20, transit: 30, environment: 30, yimby: 50, safetyHawk: 30 } },
-    { name: 'Chad Bianco',          party: 'R', desc: 'Riverside County Sheriff',                              s: { progressive: -65, taxServices: -50, transit: -30, environment: -40, yimby: -10, safetyHawk: 80 } },
-    { name: 'Steve Hilton',         party: 'R', desc: 'Small Business Owner / Commentator',                    s: { progressive: -55, taxServices: -50, transit: -30, environment: -30, yimby: 10, safetyHawk: 50 } },
-    // Non-viable third-party / fringe candidates (filtered out by default)
-    { name: 'Ramsey Robinson',      party: 'P&F', desc: 'School Social Worker', viable: false,                 s: { progressive: 80, taxServices: 70, transit: 50, environment: 70, yimby: 30, safetyHawk: -40 } },
-    { name: 'Tom Woodard',          party: 'L', desc: 'Retired CEO', viable: false,                            s: { progressive: -20, taxServices: -60, transit: 0, environment: 0, yimby: 30, safetyHawk: 0 } },
+    { name: 'Marguerite Okonkwo-Hale', party: 'D', desc: 'State Treasurer',                 s: { progressive: 55, taxServices: 55, environment: 60, yimby: 35, transit: 50, safetyHawk: -10 } },
+    { name: 'Desmond Varga',           party: 'R', desc: 'State Senator / Rancher',         s: { progressive: -55, taxServices: -55, environment: -45, yimby: -5, transit: -35, safetyHawk: 55 } },
+    { name: 'Rosalind Achterberg',     party: 'I', desc: 'Former Mayor of Port Sable',      s: { progressive: 5, taxServices: -10, environment: 25, yimby: 50, transit: 20, safetyHawk: 20 } },
+    { name: 'Tobias Lindqvist',        party: 'L', desc: 'Software Engineer', viable: false, s: { progressive: -10, taxServices: -80, environment: -20, yimby: 40, transit: -30, safetyHawk: -40 } },
+    { name: 'Priya Castellanos',       party: 'G', desc: 'Community Organizer', viable: false, s: { progressive: 85, taxServices: 75, environment: 95, yimby: 30, transit: 80, safetyHawk: -60 } },
   ],
 
-  // -------- LT GOVERNOR --------
-  ltgov: [
-    { name: 'Michael Tubbs',     party: 'D', desc: 'Anti-Poverty Non-Profit Director', s: { progressive: 65, taxServices: 60, transit: 50, environment: 60, yimby: 40, safetyHawk: -20 } },
-    { name: 'Janelle Kellman',   party: 'D', desc: 'Climate Risk Executive', s: { progressive: 50, taxServices: 50, transit: 60, environment: 80, yimby: 30, safetyHawk: 0 } },
-    { name: 'Fiona Ma',          party: 'D', desc: 'State Treasurer/CPA', s: { progressive: 30, taxServices: 30, transit: 40, environment: 40, yimby: 30, safetyHawk: 0 } },
-    { name: 'Tim Myers',         party: 'D', desc: 'Businessman/Musician', s: { progressive: 35, taxServices: 35, transit: 40, environment: 50, yimby: 30, safetyHawk: 0 } },
-    { name: 'Josh Fryday',       party: 'D', desc: 'Governor\'s Cabinet Member', s: { progressive: 40, taxServices: 40, transit: 40, environment: 50, yimby: 30, safetyHawk: 0 } },
-    { name: 'Oliver Ma',         party: 'D', desc: 'Civil Rights Lawyer', viable: false, s: { progressive: 55, taxServices: 50, transit: 40, environment: 50, yimby: 30, safetyHawk: -10 } },
-    { name: 'Jeyson Lopez',      party: 'D', desc: 'Customer Experience Consultant', viable: false, s: { progressive: 30, taxServices: 30, transit: 30, environment: 40, yimby: 20, safetyHawk: 0 } },
-    { name: 'Abdur Rahman Sikder', party: 'D', desc: 'Professor', viable: false, s: { progressive: 30, taxServices: 30, transit: 30, environment: 40, yimby: 20, safetyHawk: 0 } },
-    { name: 'Alice Stek',        party: 'P&F', desc: 'Physician/OBGYN', viable: false, s: { progressive: 75, taxServices: 60, transit: 40, environment: 60, yimby: 20, safetyHawk: -30 } },
-    { name: 'Ebie Lynch',        party: 'R', desc: 'Business Owner/Nurse', s: { progressive: -50, taxServices: -45, transit: -20, environment: -20, yimby: 0, safetyHawk: 40 } },
-    { name: 'Gloria Romero',     party: 'R', desc: 'Educator/Businesswoman', s: { progressive: -40, taxServices: -30, transit: -10, environment: -10, yimby: 10, safetyHawk: 30 } },
-    { name: 'David Collenberg',  party: 'R', desc: 'Farmer/Business Owner', viable: false, s: { progressive: -50, taxServices: -45, transit: -30, environment: -30, yimby: 0, safetyHawk: 40 } },
-    { name: 'David Fennell',     party: 'R', desc: 'Businessman', viable: false, s: { progressive: -50, taxServices: -50, transit: -30, environment: -30, yimby: 0, safetyHawk: 40 } },
-    { name: 'Skip Shelton',      party: 'R', desc: 'Defense Technology Executive', viable: false, s: { progressive: -50, taxServices: -40, transit: -20, environment: -20, yimby: 10, safetyHawk: 50 } },
-    { name: 'Rakesh Christian',  party: 'NPP', desc: 'Business Owner', viable: false, s: { progressive: 0, taxServices: 0, transit: 0, environment: 10, yimby: 10, safetyHawk: 0 } },
-    { name: 'Sean Collinson',    party: 'NPP', desc: 'Mediator', viable: false, s: { progressive: 5, taxServices: 0, transit: 10, environment: 20, yimby: 10, safetyHawk: 0 } },
+  // -------- STATE HOUSE 14 --------
+  hd14: [
+    { name: 'Ingrid Solheim',   party: 'D', desc: 'State Representative (incumbent)', s: { progressive: 45, taxServices: 45, environment: 50, yimby: 20, transit: 45, safetyHawk: 0 } },
+    { name: 'Walter Brannigan', party: 'R', desc: 'Small Business Owner',             s: { progressive: -45, taxServices: -50, environment: -30, yimby: 10, transit: -30, safetyHawk: 45 } },
   ],
 
-  // -------- SECRETARY OF STATE --------
-  sos: [
-    { name: 'Shirley N. Weber',  party: 'D', desc: 'CA Secretary of State (incumbent)', s: { progressive: 50, taxServices: 50, transit: 30, environment: 50, yimby: 20, safetyHawk: 0 } },
-    { name: 'Donald P. Wagner',  party: 'R', desc: 'Orange County Supervisor', s: { progressive: -50, taxServices: -45, transit: -20, environment: -20, yimby: 0, safetyHawk: 40 } },
-    { name: 'Michael Feinstein', party: 'G', desc: 'Electoral Reform Consultant', viable: false, s: { progressive: 70, taxServices: 50, transit: 60, environment: 80, yimby: 30, safetyHawk: -20 } },
-    { name: 'Gary N. Blenner',   party: 'G', desc: 'Teacher', viable: false, s: { progressive: 65, taxServices: 50, transit: 50, environment: 70, yimby: 20, safetyHawk: -20 } },
+  // -------- COUNTY SHERIFF (nonpartisan; one filer is not viable) --------
+  // Scores are 0 on axes a sheriff has no say over.
+  sheriff: [
+    { name: 'Leona Abernathy', party: '', desc: 'Sheriff (incumbent)',        s: { progressive: -20, taxServices: 0, environment: 0, yimby: 0, transit: 0, safetyHawk: 70 } },
+    { name: 'Rafael Quintero', party: '', desc: 'Police Captain, Harrowmere', s: { progressive: 30, taxServices: 10, environment: 0, yimby: 0, transit: 0, safetyHawk: -30 } },
+    { name: 'Dale Humphries',  party: '', desc: 'Retired Deputy', viable: false, s: { progressive: -10, taxServices: -10, environment: 0, yimby: 0, transit: 0, safetyHawk: 40 } },
   ],
 
-  // -------- CONTROLLER --------
-  controller: [
-    { name: 'Malia M. Cohen',  party: 'D', desc: 'State Controller (incumbent)', s: { progressive: 50, taxServices: 50, transit: 40, environment: 50, yimby: 30, safetyHawk: 0 } },
-    { name: 'Herb W. Morgan',  party: 'R', desc: 'Chief Investment Officer', s: { progressive: -50, taxServices: -50, transit: -20, environment: -20, yimby: 10, safetyHawk: 30 } },
-    { name: 'Meghann Adams',   party: 'P&F', desc: 'School Bus Driver', viable: false, s: { progressive: 75, taxServices: 60, transit: 60, environment: 60, yimby: 20, safetyHawk: -30 } },
+  // -------- COUNTY BOARD OF EDUCATION, SEAT B (nonpartisan) --------
+  boeB: [
+    { name: 'Cordelia Finch',  party: '', desc: 'Teacher / Parent',              s: { progressive: 45, taxServices: 50, environment: 0, yimby: 0, transit: 0, safetyHawk: 0 } },
+    { name: 'Marcus Oyelaran', party: '', desc: 'Charter School Administrator',  s: { progressive: -25, taxServices: -20, environment: 0, yimby: 0, transit: 0, safetyHawk: 0 } },
   ],
 
-  // -------- TREASURER --------
-  treasurer: [
-    { name: 'Eleni Kounalakis',  party: 'D', desc: 'Lieutenant Governor of California', s: { progressive: 35, taxServices: 35, transit: 40, environment: 50, yimby: 30, safetyHawk: 0 } },
-    { name: 'Anna M. Caballero', party: 'D', desc: 'CA State Senator', s: { progressive: 30, taxServices: 35, transit: 30, environment: 40, yimby: 25, safetyHawk: 0 } },
-    { name: 'Tony Vazquez',      party: 'D', desc: 'Member, State Board of Equalization', s: { progressive: 35, taxServices: 35, transit: 30, environment: 40, yimby: 25, safetyHawk: 0 } },
-    { name: 'Glenn Turner',      party: 'G', desc: '(Green)', viable: false, s: { progressive: 65, taxServices: 50, transit: 50, environment: 70, yimby: 20, safetyHawk: -20 } },
-    { name: 'Jennifer Hawks',    party: 'R', desc: 'Retired Businesswoman', s: { progressive: -50, taxServices: -50, transit: -20, environment: -20, yimby: 10, safetyHawk: 30 } },
-    { name: 'David Serpa',       party: 'R', desc: 'Businessman/Author', s: { progressive: -50, taxServices: -50, transit: -20, environment: -20, yimby: 0, safetyHawk: 40 } },
+  // -------- MAYOR OF HARROWMERE (nonpartisan, ranked choice) --------
+  mayor: [
+    { name: 'Henrietta Vance',  party: '', desc: 'Mayor (incumbent)',                  s: { progressive: 30, taxServices: 35, environment: 40, yimby: -30, transit: 30, safetyHawk: 10 } },
+    { name: 'Callum Drozd',     party: '', desc: 'City Councilmember, Ward 1',         s: { progressive: 40, taxServices: 30, environment: 55, yimby: 70, transit: 65, safetyHawk: -15 } },
+    { name: 'Aisha Rennick',    party: '', desc: 'Restaurant Owner',                   s: { progressive: -20, taxServices: -55, environment: -10, yimby: 30, transit: -20, safetyHawk: 30 } },
+    { name: 'Bertrand Loomis',  party: '', desc: 'Neighborhood Association President', s: { progressive: 0, taxServices: -10, environment: 35, yimby: -75, transit: -30, safetyHawk: 20 } },
   ],
 
-  // -------- ATTORNEY GENERAL --------
-  ag: [
-    { name: 'Rob Bonta',        party: 'D', desc: 'Attorney General (incumbent)', s: { progressive: 55, taxServices: 50, transit: 40, environment: 60, yimby: 30, safetyHawk: 0 } },
-    { name: 'Marjorie Mikels',  party: 'G', desc: 'Attorney/Justice Advocate', viable: false, s: { progressive: 70, taxServices: 50, transit: 40, environment: 70, yimby: 20, safetyHawk: -30 } },
-    { name: 'Michael E. Gates', party: 'R', desc: 'Deputy U.S. Attorney', s: { progressive: -50, taxServices: -40, transit: -20, environment: -20, yimby: 0, safetyHawk: 60 } },
-  ],
-
-  // -------- INSURANCE COMMISSIONER --------
-  insurance: [
-    { name: 'Steven Bradford',  party: 'D', desc: 'Education Boardmember (former state senator)', s: { progressive: 50, taxServices: 50, transit: 40, environment: 50, yimby: 30, safetyHawk: 0 } },
-    { name: 'Ben Allen',        party: 'D', desc: 'CA State Senator', s: { progressive: 50, taxServices: 50, transit: 50, environment: 70, yimby: 35, safetyHawk: 0 } },
-    { name: 'Jane Kim',         party: 'D', desc: 'Attorney/Consumer Advocate', s: { progressive: 60, taxServices: 50, transit: 60, environment: 50, yimby: 35, safetyHawk: -10 } },
-    { name: 'Patrick Wolff',    party: 'D', desc: 'Financial Analyst', viable: false, s: { progressive: 35, taxServices: 35, transit: 30, environment: 40, yimby: 25, safetyHawk: 0 } },
-    { name: 'Eduardo "Lalo" Vargas', party: 'P&F', desc: 'Science Teacher', viable: false, s: { progressive: 75, taxServices: 60, transit: 50, environment: 60, yimby: 20, safetyHawk: -30 } },
-    { name: 'Sean Lee',         party: 'R', desc: 'Financial Services Executive', s: { progressive: -45, taxServices: -45, transit: -20, environment: -20, yimby: 10, safetyHawk: 30 } },
-    { name: 'Robert P. Howell', party: 'R', desc: 'Cybersecurity CEO', s: { progressive: -45, taxServices: -45, transit: -20, environment: -20, yimby: 10, safetyHawk: 30 } },
-    { name: 'Merritt Farren',   party: 'R', desc: 'Consumer Advocate/Attorney', viable: false, s: { progressive: -35, taxServices: -30, transit: -10, environment: -10, yimby: 10, safetyHawk: 20 } },
-    { name: 'Stacy A. Korsgaden', party: 'R', desc: 'Licensed Insurance Agent', s: { progressive: -45, taxServices: -45, transit: -20, environment: -20, yimby: 10, safetyHawk: 30 } },
-    { name: 'Eric Thor Aarnio', party: 'R', desc: 'Contractor', viable: false, s: { progressive: -50, taxServices: -45, transit: -20, environment: -20, yimby: 0, safetyHawk: 30 } },
-    { name: 'Keith W. Davis',   party: 'AI', desc: 'Insurance Agent', viable: false, s: { progressive: -30, taxServices: -30, transit: -10, environment: -10, yimby: 10, safetyHawk: 20 } },
-  ],
-
-  // -------- BOARD OF EQUALIZATION 2nd District --------
-  boe2: [
-    { name: 'Sally J. Lieber',  party: 'D', desc: 'Member, State Board of Equalization (incumbent)', s: { progressive: 55, taxServices: 50, transit: 50, environment: 60, yimby: 25, safetyHawk: 0 } },
-    { name: 'John Pimentel',    party: 'D', desc: 'San Mateo CCD Trustee', s: { progressive: 35, taxServices: 35, transit: 40, environment: 40, yimby: 30, safetyHawk: 0 } },
-    { name: 'Bill Shireman',    party: 'R', desc: 'Taxpayer Advocate', s: { progressive: -25, taxServices: -45, transit: 10, environment: 30, yimby: 20, safetyHawk: 10 } },
-    { name: 'John W. Zaruka',   party: 'R', desc: 'Retired Hospitality Executive', viable: false, s: { progressive: -50, taxServices: -50, transit: -20, environment: -20, yimby: 0, safetyHawk: 30 } },
-    { name: 'Mark McComas',     party: 'R', desc: 'Small Business Advocate', viable: false, s: { progressive: -45, taxServices: -50, transit: -20, environment: -20, yimby: 10, safetyHawk: 30 } },
-    { name: 'J. Brett Marymee', party: 'R', desc: 'Small Business Owner', viable: false, s: { progressive: -45, taxServices: -50, transit: -20, environment: -20, yimby: 10, safetyHawk: 30 } },
-  ],
-
-  // -------- STATE SENATE 2 --------
-  ss2: [
-    { name: 'Damon Connolly', party: 'D', desc: 'CA State Assemblymember', s: { progressive: 50, taxServices: 50, transit: 60, environment: 70, yimby: 30, safetyHawk: 0 } },
-    { name: 'Tief Gibbs',     party: 'R', desc: 'Small Businesswoman', s: { progressive: -45, taxServices: -45, transit: -20, environment: -20, yimby: 10, safetyHawk: 30 } },
-    { name: 'Aaron Smith',    party: 'R', desc: 'School Trustee/Dad', s: { progressive: -45, taxServices: -45, transit: -20, environment: -20, yimby: 10, safetyHawk: 30 } },
-  ],
-
-  // -------- STATE ASSEMBLY 2 --------
-  ad2: [
-    { name: 'Chris Rogers',  party: 'D', desc: 'Assemblymember (incumbent)', s: { progressive: 50, taxServices: 50, transit: 60, environment: 70, yimby: 35, safetyHawk: 0 } },
-    { name: 'Michael Greer', party: 'R', desc: 'Retired Teacher', s: { progressive: -45, taxServices: -45, transit: -20, environment: -20, yimby: 10, safetyHawk: 30 } },
-  ],
-
-  // -------- STATE ASSEMBLY 4 (uncontested) --------
-  ad4: [
-    { name: 'Cecilia M. Aguiar-Curry', party: 'D', desc: 'State Assemblymember (only candidate)', s: { progressive: 35, taxServices: 40, transit: 40, environment: 60, yimby: 25, safetyHawk: 0 } },
-  ],
-
-  // -------- STATE ASSEMBLY 12 (open seat — Petaluma area) --------
-  ad12: [
-    { name: 'Eli Beckman',     party: 'D', desc: 'Larkspur Councilmember/Business Owner', s: { progressive: 35, taxServices: 35, transit: 50, environment: 50, yimby: 50, safetyHawk: 0 } },
-    { name: 'Holli Thier',     party: 'D', desc: 'Tiburon Councilmember/Environmental Attorney', s: { progressive: 45, taxServices: 45, transit: 60, environment: 80, yimby: 30, safetyHawk: 0 } },
-    { name: 'Jackie Elward',   party: 'D', desc: 'Rohnert Park Councilwoman/Educator', s: { progressive: 55, taxServices: 50, transit: 50, environment: 60, yimby: 30, safetyHawk: -10 } },
-    { name: 'Eric Lucan',      party: 'D', desc: 'Marin County Supervisor', s: { progressive: 30, taxServices: 35, transit: 50, environment: 60, yimby: 30, safetyHawk: 10 } },
-    { name: 'Steve Schwartz',  party: 'D', desc: 'Non-profit Executive/Farmer', s: { progressive: 35, taxServices: 35, transit: 40, environment: 70, yimby: 20, safetyHawk: 0 } },
-    { name: 'Eryn Cervantes',  party: 'R', desc: 'Correctional Counselor', s: { progressive: -45, taxServices: -45, transit: -20, environment: -20, yimby: 10, safetyHawk: 50 } },
-  ],
-
-  // -------- SUPT. PUBLIC INSTRUCTION (nonpartisan but ideologically varied) --------
-  suptpi: [
-    { name: 'Al Muratsuchi',          party: '', desc: 'Assemblymember/Classroom Educator', s: { progressive: 45, taxServices: 50, transit: 30, environment: 50, yimby: 30, safetyHawk: 0 } },
-    { name: 'Anthony Rendon',         party: '', desc: 'Democracy Advocate/Educator (former Assembly Speaker)', s: { progressive: 50, taxServices: 50, transit: 40, environment: 60, yimby: 30, safetyHawk: 0 } },
-    { name: 'Josh Newman',            party: '', desc: 'Educator/Strategic Advisor (former state senator)', s: { progressive: 35, taxServices: 40, transit: 40, environment: 50, yimby: 30, safetyHawk: 0 } },
-    { name: 'Frank Lara',             party: '', desc: 'Teacher/Union VP', s: { progressive: 65, taxServices: 60, transit: 40, environment: 60, yimby: 20, safetyHawk: -20 } },
-    { name: 'Ainye Long',             party: '', desc: 'Public School Teacher', viable: false, s: { progressive: 55, taxServices: 55, transit: 30, environment: 50, yimby: 20, safetyHawk: -10 } },
-    { name: 'Richard Barrera',        party: '', desc: 'State Superintendent Advisor', viable: false, s: { progressive: 50, taxServices: 50, transit: 30, environment: 50, yimby: 25, safetyHawk: -10 } },
-    { name: 'Wendy Castaneda Leal',   party: '', desc: 'School District Superintendent', viable: false, s: { progressive: 30, taxServices: 35, transit: 25, environment: 35, yimby: 20, safetyHawk: 0 } },
-    { name: 'Nichelle M. Henderson',  party: '', desc: 'College Trustee/Teacher', viable: false, s: { progressive: 40, taxServices: 40, transit: 30, environment: 40, yimby: 20, safetyHawk: 0 } },
-    { name: 'Gus Mattammal',          party: '', desc: 'Educator/Executive/Author', viable: false, s: { progressive: -10, taxServices: -10, transit: 0, environment: 0, yimby: 20, safetyHawk: 20 } },
-    { name: 'Sonja Shaw',             party: '', desc: 'School District President', s: { progressive: -55, taxServices: -40, transit: -20, environment: -30, yimby: 0, safetyHawk: 40 } },
-  ],
-
-  // -------- COUNTY SUPERVISOR D2 (Petaluma area) --------
-  // I have limited detailed positions; I'll note this and provide tentative placements based on
-  // public information. Voters should read candidate statements.
-  sup2: [
-    { name: 'Joanna Paun',    party: '', desc: 'Petaluma JT. Union HS School District Trustee, Area 5', s: { progressive: 40, taxServices: 40, transit: 50, environment: 60, yimby: 30, safetyHawk: 0 } },
-    { name: 'Sylvia Lemus',   party: '', desc: 'Councilmember/Businesswoman', s: { progressive: 40, taxServices: 35, transit: 40, environment: 50, yimby: 30, safetyHawk: 0 } },
-    { name: 'Shelina Moreda', party: '', desc: 'Professional Athlete/Farmer', s: { progressive: 15, taxServices: 10, transit: 20, environment: 50, yimby: 10, safetyHawk: 10 } },
-    { name: 'John E. King',   party: '', desc: 'Operating Engineer/Farmer', s: { progressive: 5, taxServices: 0, transit: 10, environment: 30, yimby: 10, safetyHawk: 10 } },
-  ],
-
-  // -------- COUNTY SUPERVISOR D4 --------
-  sup4: [
-    { name: 'Melanie Bagby',     party: '', desc: 'Business Owner (former Cloverdale mayor)', s: { progressive: 45, taxServices: 45, transit: 50, environment: 60, yimby: 25, safetyHawk: 0 } },
-    { name: 'Tom Schwedhelm',    party: '', desc: 'Small Business Owner (former Santa Rosa police chief)', s: { progressive: 15, taxServices: 20, transit: 30, environment: 30, yimby: 20, safetyHawk: 50 } },
-    { name: 'Todd Lands',        party: '', desc: 'Councilman/Small Businessman (Healdsburg)', s: { progressive: 30, taxServices: 30, transit: 35, environment: 45, yimby: 25, safetyHawk: 10 } },
+  // -------- CITY COUNCIL, WARD 3 (nonpartisan, vote for two) --------
+  ward3: [
+    { name: 'Nadia Whitcombe', party: '', desc: 'Councilmember (incumbent)',      s: { progressive: 35, taxServices: 35, environment: 45, yimby: 40, transit: 50, safetyHawk: -5 } },
+    { name: 'Oskar Petrakis',  party: '', desc: 'Transit Planner',                s: { progressive: 50, taxServices: 45, environment: 60, yimby: 75, transit: 80, safetyHawk: -20 } },
+    { name: 'Lucille Tamura',  party: '', desc: 'Retired Police Sergeant',        s: { progressive: -15, taxServices: -10, environment: 10, yimby: -20, transit: -10, safetyHawk: 65 } },
+    { name: 'Gideon Marsh',    party: '', desc: 'Hardware Store Owner',           s: { progressive: -30, taxServices: -50, environment: -15, yimby: 10, transit: -35, safetyHawk: 30 } },
+    { name: 'Felipe Arroyave', party: '', desc: 'Historic Preservation Advocate', s: { progressive: 20, taxServices: 15, environment: 50, yimby: -70, transit: 10, safetyHawk: 0 } },
   ],
 };
 
@@ -953,10 +812,8 @@ const CANDIDATES = {
 // whom only one is viable is NOT uncontested: keep it in CANDIDATES.
 // ==============================================================
 const UNCONTESTED = {
-  judge10:    { name: 'David Kim',          desc: 'Superior Court Commissioner — only candidate' },
-  csupt:      { name: 'Amie Carter',        desc: 'County Superintendent of Schools (incumbent) — only candidate' },
-  acttc:      { name: 'Amanda Ruch',        desc: 'Assistant Auditor-Controller — only candidate' },
-  clerk:      { name: 'Deva Marie Proto',   desc: 'County Clerk-Recorder-Assessor (incumbent) — only candidate' },
+  assessor: { name: 'Miriam Ostrander', desc: 'County Assessor (incumbent) — only candidate' },
+  clerk:    { name: 'Jonas Whitfield',  desc: 'Deputy County Clerk — only candidate' },
 };
 
 // ==============================================================
@@ -983,15 +840,39 @@ const UNCONTESTED = {
 // ==============================================================
 const MEASURES = [
   {
-    id: 'measureB',
-    title: 'Measure B — SMART Train Sales Tax Extension',
-    summary: 'Extends the existing ¼-cent SMART sales tax (currently set to expire in 2029) for another 30 years. Funds Sonoma-Marin Area Rail Transit train and bicycle/pedestrian pathway operations and expansion. ~$51M/year. Simple majority required.',
-    directQuestion: 'The SMART train should be expanded and continued.',
-    directNote: 'Measure B is the funding mechanism for SMART — your answer here directly drives this recommendation.',
-    yesProfile: { transit: 80, environment: 60, taxServices: 40, progressive: 0, yimby: 0, safetyHawk: 0 },
-    noProfile:  { transit: -80, environment: -60, taxServices: -40, progressive: 0, yimby: 0, safetyHawk: 0 },
-    caseFor:    'SMART connects North Bay communities, reduces 101 traffic, and supports climate goals. The tax already exists — this extends it.',
-    caseAgainst: 'Ridership has been below early projections; some argue funds would do more for buses or roads. This locks in the tax for 30 years.'
+    id: 'measureC',
+    title: 'Measure C — Light Rail Extension Sales Tax',
+    summary: 'Raises the Tessaly County sales tax by ¼ cent for 20 years to extend the light rail line from Harrowmere Central to Tessaly Regional Airport and to run trains more often. About $38 million a year. Needs a simple majority.',
+    directQuestion: 'The light rail line should be extended to the airport.',
+    directNote: 'Measure C pays for the airport extension, so your answer to this question decides the recommendation.',
+    yesProfile: { transit: 80, environment: 50, taxServices: 50 },
+    noProfile:  { transit: -80, environment: -50, taxServices: -50 },
+    caseFor:    'The extension would link the airport and the east side to downtown and take cars off Route 9. The county has matching state money that lapses without a local share.',
+    caseAgainst: 'Ridership on the existing line is below its early projections, and a sales tax falls hardest on lower incomes. Some argue the money would do more for buses.'
+  },
+  {
+    // A repeal: a YES on the question means a NO on the measure.
+    id: 'question2',
+    title: 'Question 2 — Repeal of the Restaurant Meals Tax',
+    summary: 'Repeals Harrowmere\'s 1% tax on restaurant meals, which raises about $4 million a year for street repair and the public library. A YES vote ends the tax. A NO vote keeps it.',
+    directQuestion: 'Harrowmere should keep its 1% tax on restaurant meals.',
+    directYesMeans: 'no',
+    directNote: 'Question 2 repeals this tax, so a YES to keeping it is a NO on the measure.',
+    yesProfile: { taxServices: -70, progressive: -20 },
+    noProfile:  { taxServices: 70, progressive: 20 },
+    caseFor:    'Restaurants run on thin margins, and neighboring towns charge no such tax. Repeal would lower the cost of eating out in Harrowmere.',
+    caseAgainst: 'The tax is small and visitors pay much of it. Repeal leaves a $4 million gap in street repair and library hours with no replacement named.'
+  },
+  {
+    // A yes/no contest on a person, with no direct question: the profiles decide.
+    id: 'retainStroud',
+    title: 'Judicial Retention — District Judge Eleanor Stroud',
+    summary: 'Shall Judge Eleanor Stroud of the Tessaly District Court be kept in office for another six-year term? Judge Stroud is known for releasing nonviolent defendants without cash bail and for sending drug cases to treatment court.',
+    directQuestion: '',
+    yesProfile: { safetyHawk: -60, progressive: 40 },
+    noProfile:  { safetyHawk: 60, progressive: -40 },
+    caseFor:    'The county bar association rates her well qualified, and her supporters credit treatment court with fewer repeat offenses.',
+    caseAgainst: 'The deputies\' union says her release decisions have put repeat offenders back on the street.'
   }
 ];
 
@@ -1018,43 +899,32 @@ const MEASURES = [
 // ==============================================================
 const RACE_GROUPS = [
   {
-    sectionTitle: 'Federal',
+    sectionTitle: 'State of Westmark',
     races: [
-      { title: 'U.S. House of Representatives, {area.cd}{area.cdOrd} District', slate: 'cd{area.cd}', n: 1,
-        meta: 'Top-two primary — the top two finishers, regardless of party, advance to November.' },
+      { title: 'Governor', slate: 'governor', n: 2,
+        meta: 'Whoever gets the most votes wins. Five candidates; the top two matches are shown.' },
+      { title: 'State Representative, {area.hd}{area.hdOrd} District', slate: 'hd{area.hd}', n: 1,
+        meta: 'Whoever gets the most votes wins.' },
     ]
   },
   {
-    sectionTitle: 'Statewide Offices',
+    sectionTitle: 'Tessaly County',
     races: [
-      { title: 'Governor', slate: 'governor', n: 3, meta: 'Top-two primary. Crowded field — top picks shown.' },
-      { title: 'Lieutenant Governor', slate: 'ltgov', n: 2, meta: 'Top-two primary.' },
-      { title: 'Secretary of State', slate: 'sos', n: 1, meta: 'Top-two primary.' },
-      { title: 'Controller', slate: 'controller', n: 1, meta: 'Top-two primary.' },
-      { title: 'Treasurer', slate: 'treasurer', n: 2, meta: 'Top-two primary. Open seat (Ma is running for Lt. Gov.).' },
-      { title: 'Attorney General', slate: 'ag', n: 1, meta: 'Top-two primary.' },
-      { title: 'Insurance Commissioner', slate: 'insurance', n: 2, meta: 'Top-two primary. Open seat — large field.' },
-      { title: 'Member, State Board of Equalization, 2nd District', slate: 'boe2', n: 2, meta: 'Top-two primary.' },
-      { title: 'State Senator, 2nd District', slate: 'ss2', n: 1, meta: 'Top-two primary.' },
-      { title: 'Member of the State Assembly, {area.ad}{area.adOrd} District', slate: 'ad{area.ad}', n: 2,
-        meta: 'Open seat — competitive field of mostly Democrats.' },
+      { title: 'County Sheriff', slate: 'sheriff', n: 1,
+        meta: 'Nonpartisan. Whoever gets the most votes wins.' },
+      { title: 'County Assessor', slate: 'uncontested:assessor' },
+      { title: 'County Clerk', slate: 'uncontested:clerk' },
+      { title: 'County Board of Education, Seat B', slate: 'boeB', n: 1,
+        meta: 'Nonpartisan. Public data is limited for this race, so please read each candidate\'s statement.' },
     ]
   },
   {
-    sectionTitle: 'Nonpartisan State',
+    sectionTitle: 'City of Harrowmere',
     races: [
-      { title: 'Superintendent of Public Instruction', slate: 'suptpi', n: 3, meta: 'Open seat — Tony Thurmond is running for Governor.' },
-      { title: 'Judge of the Superior Court, Office #10', slate: 'uncontested:judge10' },
-      { title: 'County Superintendent of Schools', slate: 'uncontested:csupt' },
-    ]
-  },
-  {
-    sectionTitle: 'County',
-    races: [
-      { title: 'County Supervisor, {area.sup}{area.supOrd} District', slate: 'sup{area.sup}', n: 2,
-        meta: 'Nonpartisan. Note: public data is limited for these local races — please read each candidate\'s statement.' },
-      { title: 'Auditor-Controller-Treasurer-Tax Collector', slate: 'uncontested:acttc' },
-      { title: 'County Clerk-Recorder-Assessor', slate: 'uncontested:clerk' },
+      { title: 'Mayor', slate: 'mayor', ranked: true, n: 3,
+        meta: 'Nonpartisan, ranked choice. Rank up to three candidates in order.' },
+      { title: 'City Council, Ward {area.ward}', slate: 'ward{area.ward}', seats: 2,
+        meta: 'Nonpartisan. Vote for two; the two with the most votes win.' },
     ]
   },
 ];
@@ -1176,7 +1046,6 @@ function checkConfig() {
       if (!ballotIds.has(id)) errors.push(`${title}: ballot "${id}" is not listed in BALLOT_CHOICES.`);
     });
   }));
-  if (/^MONTH YEAR$/.test(RESEARCHED_ON)) notes.push('RESEARCHED_ON still holds its placeholder. Set it to the date the positions were researched.');
   AXIS_NAMES.forEach(k => {
     const splits = [...used].some(ref => new Set(CANDIDATES[ref].filter(c => c.viable !== false).map(c => (c.s && c.s[k]) || 0)).size > 1);
     const inMeasure = MEASURES.some(m => (m.yesProfile && m.yesProfile[k]) || (m.noProfile && m.noProfile[k]));

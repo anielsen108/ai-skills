@@ -23,7 +23,7 @@ Any ballot made of two kinds of contest:
 - **Contests between candidates**, however decided: plurality, top-two, runoff, party primary (open or closed), vote-for-N, ranked choice. The template has a setting for each (Step 6).
 - **Yes/no questions**: measures, propositions, referendums, judicial retention, recalls.
 
-Nothing in the template is tied to a country, state, party system or office. Its data blocks hold one worked example (Petaluma, California, June 2026), which you replace entirely. Where a ballot asks for a vote on party lists, treat each list as a candidate.
+Nothing in the template is tied to a country, state, party system or office. Its data blocks hold one worked example, a general election in an invented city (Harrowmere, Tessaly County, state of Westmark), which you replace entirely. Where a ballot asks for a vote on party lists, treat each list as a candidate.
 
 ## When to Use
 
@@ -114,7 +114,7 @@ Read `references/question-design.md` for full guidance.
 
 **Hard rule: every question is policy-specific.** No general orientation, identity, or salience questions allowed. Each question asks about a specific government action.
 
-For each ballot measure that has a substantive policy stance behind it, write a question that maps directly to the measure (this enables direct-answer-first logic in Step 6). Example: SMART tax extension → "The SMART train should be expanded and continued."
+For each ballot measure that has a substantive policy stance behind it, write a question that maps directly to the measure (this enables direct-answer-first logic in Step 6). Example: a sales tax to extend the light rail → "The light rail line should be extended to the airport."
 
 ### Step 5: Research and Score Candidates
 
@@ -186,7 +186,7 @@ The reason: identity calibration contaminates the test. It lets the quiz match c
 
 ### 2. Direct-answer-first for ballot measures
 
-When a quiz question maps directly to a ballot item (e.g., "SMART should be expanded" ↔ Measure B), the user's direct answer wins. Aggregate scoring is only a fallback for skipped questions.
+When a quiz question maps directly to a ballot item (e.g., "The light rail line should be extended to the airport." ↔ Measure C), the user's direct answer wins. Aggregate scoring is only a fallback for skipped questions.
 
 This is a methodological fix to a real bug: aggregating across mixed signals can produce a recommendation that contradicts what the user explicitly said about that very policy.
 
@@ -200,21 +200,28 @@ User scores get smaller in magnitude as you cut questions. Both sides need to be
 
 ### 5. Reasons extracted from actual answers
 
-For each top match, surface the user's actual quiz answers that aligned best with that candidate. Format: `[YES] California should aim for net-zero emissions sooner than 2045.` No abstract rationales like "matches your environmental views."
+For each top match, surface the user's actual quiz answers that aligned best with that candidate. Format: `[YES] Westmark should close its coal-fired power plants by 2032.` No abstract rationales like "matches your environmental views."
 
 ### 6. Simple cheat sheet for download
 
 The downloaded text is a clean list (from the worked example):
 ```
-Federal:
-U.S. House Representative, 2nd District: Jared Huffman (Democratic)
+State of Westmark:
+Governor: Marguerite Okonkwo-Hale (Democratic)
+State Representative, 14th District: Ingrid Solheim (Democratic)
 
-State:
-Governor: Katie Porter (Democratic)
+Tessaly County:
+County Sheriff: Rafael Quintero
+County Assessor: Miriam Ostrander (uncontested)
 ...
 
-Nonpartisan State:
-Superintendent of Public Instruction: Frank Lara
+City of Harrowmere:
+Mayor (ranked choice): 1. Callum Drozd  2. Henrietta Vance  3. Bertrand Loomis
+City Council, Ward 3 (vote for up to 2): Oskar Petrakis; Nadia Whitcombe
+
+Ballot Measures:
+Measure C — Light Rail Extension Sales Tax: YES
+Question 2 — Repeal of the Restaurant Meals Tax: NO
 ```
 
 Party shown for partisan races (matches what's on the actual ballot). Omitted for nonpartisan races.
@@ -237,7 +244,7 @@ The template uses Fraunces serif headlines + DM Sans body, warm cream background
 
 **Including non-viable candidates in the slate without marking them.** The viable filter only kicks in when `viable: false` is explicitly set. Default is viable=true, so unmarked fringe candidates will get recommended.
 
-**Reusing the example's axes.** The six axes in the template belong to one California primary. Derive this ballot's axes in Step 3 and declare them in `AXES`.
+**Reusing the example's axes.** The six axes in the template belong to its invented example ballot. Derive this ballot's axes in Step 3 and declare them in `AXES`.
 
 **Calling a race uncontested because one candidate is viable.** Uncontested means one candidate filed. Otherwise the race stays in CANDIDATES and the card names the others.
 
