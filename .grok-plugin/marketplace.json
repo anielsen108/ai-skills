@@ -1,0 +1,19 @@
+{
+  "name": "ai-skills",
+  "description": "Ari Nielsen's agent skills, packaged as one plugin for Claude Code, Codex, Gemini CLI and Grok Build.",
+  "owner": {
+    "name": "Ari Nielsen"
+  },
+  "plugins": [
+    {
+      "name": "ari",
+      "description": "Ari Nielsen's skills: rhetoric and prose review, performance and voice practice, concept and discourse analysis, interactive explainers, and civic tools.",
+      "category": "productivity",
+      "source": {
+        "type": "local",
+        "path": "./"
+      },
+      "homepage": "https://github.com/anielsen108/ai-skills"
+    }
+  ]
+}

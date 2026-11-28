@@ -1,7 +1,12 @@
 {
-  "name": "anielsen108",
-  "owner": { "name": "Ari Nielsen", "url": "https://github.com/anielsen108" },
-  "metadata": { "description": "Ari Nielsen's Claude skills, packaged as one plugin." },
+  "name": "ai-skills",
+  "owner": {
+    "name": "Ari Nielsen",
+    "url": "https://github.com/anielsen108"
+  },
+  "metadata": {
+    "description": "Ari Nielsen's agent skills, packaged as one plugin for Claude Code, Codex, Gemini CLI and Grok Build."
+  },
   "plugins": [
     {
       "name": "ari",

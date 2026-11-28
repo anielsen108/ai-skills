@@ -1,0 +1,17 @@
+{
+  "name": "ari",
+  "version": "1.1.0",
+  "description": "Ari Nielsen's skills: rhetoric and prose review, performance and voice practice, concept and discourse analysis, interactive explainers, and civic tools.",
+  "author": {
+    "name": "Ari Nielsen",
+    "url": "https://github.com/anielsen108"
+  },
+  "repository": "https://github.com/anielsen108/ai-skills",
+  "skills": "./skills/",
+  "interface": {
+    "displayName": "Ari's skills",
+    "shortDescription": "Rhetoric, voice, analysis and explainer skills",
+    "developerName": "Ari Nielsen",
+    "category": "Productivity"
+  }
+}
