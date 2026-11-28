@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>TITLE — An Argument Field Guide</title>
-<!-- Regeneration metadata: fill at generation time (see SKILL.md §regen) -->
+<!-- Regeneration metadata: fill at generation time (see SKILL.md §4, item 12) -->
 <meta name="explainer-source" content="RELATIVE/PATH/TO/essay.md">
 <meta name="explainer-source-sha" content="GIT-BLOB-SHA-OF-SOURCE">
 <meta name="explainer-generated" content="YYYY-MM-DD">
@@ -364,7 +364,7 @@ footer{color:var(--muted); font-size:.8rem; border-top:1px solid var(--line); pa
   <p class="sub">THE THESIS, STATED IN ONE SENTENCE, with a
   <a class="term" tabindex="0" href="#g-term" data-tip="Tooltip definition — every term links to its glossary card.">domain term</a>.</p>
   <ul class="facts">
-    <li><b>Author</b>…</li><li><b>Thesis type</b>…</li><li><b>Paragraphs</b>…</li><li><b>Claims</b>…</li><li><b>Objections</b>…</li>
+    <li><b>Author</b>…</li><li><b>Venue · year</b>…</li><li><b>Paragraphs</b>…</li><li><b>Nodes</b>…</li><li><b>Objections handled</b>…</li>
   </ul>
   <details class="tldr"><summary>TL;DR</summary><p>Optional one-paragraph section summary.</p></details>
 </section>
@@ -449,9 +449,9 @@ footer{color:var(--muted); font-size:.8rem; border-top:1px solid var(--line); pa
 </section>
 
 <footer>
-  <p>Argument field guide to <span class="mono">SOURCE/PATH.md</span> · generated GENERATED-DATE from commit <span class="mono">GIT-SHORT-SHA</span>.
+  <p>Argument field guide to <span class="mono">SOURCE/PATH.md</span> · generated GENERATED-DATE from source blob <span class="mono">GIT-BLOB-SHA</span>.
   If the essay has changed since, regenerate with:
-  <span class="mono">/essay-explainer SOURCE/PATH.md</span></p>
+  <span class="mono">/ari:essay-explainer SOURCE/PATH.md</span></p>
 </footer>
 
 </main>
@@ -549,7 +549,10 @@ footer{color:var(--muted); font-size:.8rem; border-top:1px solid var(--line); pa
       g.classList.toggle('dim', !!q && g.textContent.toLowerCase().indexOf(q)<0);
     });
     [].forEach.call(document.querySelectorAll('pre.code .ln > code'),function(c){
-      c.parentElement.classList.toggle('hit', !!q && c.textContent.toLowerCase().indexOf(q)>=0);
+      var hit=!!q && c.textContent.toLowerCase().indexOf(q)>=0;
+      c.parentElement.classList.toggle('hit', hit);
+      /* a match inside a collapsed fold would be invisible: open the fold */
+      if(hit && c.parentElement._fold) c.parentElement._fold.open();
     });
   });
 
@@ -638,8 +641,10 @@ footer{color:var(--muted); font-size:.8rem; border-top:1px solid var(--line); pa
    IDs (T1, C2…) via the capitalized-word rule · // = analyst commentary.
    API:
    Explainer.renderCode(preEl, {src, first, notes, links, marks, folds})
-     src   : string (template literal) or array of lines. CHECK the source for
-             backticks, ${, or a literal closing script tag before embedding.
+     src   : string or array of lines. Embed the outline as a String.raw
+             template literal (as below): apostrophes, double quotes and
+             backslashes are then literal. CHECK the outline for backticks,
+             ${, or a literal closing script tag before embedding.
      first : outline line number of the first embedded line
      notes : {lineNo: "html"}  — ⓘ marker per line, click toggles a margin note
      links : {"ID": "#anchor"} — cross-links node IDs in the outline
@@ -754,7 +759,9 @@ window.Explainer=(function(){
       }
       fr.addEventListener("click",function(){open=!open; paint();});
       pre.insertBefore(fr,group[0]); paint();
-      folds.push({a:a,b:b,open:function(){if(!open){open=true; paint();}}});
+      var fold={a:a,b:b,open:function(){if(!open){open=true; paint();}}};
+      group.forEach(function(el){el._fold=fold;});
+      folds.push(fold);
     });
     return {lines:lineEls, first:first, folds:folds};
   }
@@ -772,6 +779,12 @@ window.Explainer=(function(){
     var scenarios=cfg.scenarios||[{name:"Walkthrough",steps:cfg.steps||[]}];
     var si=0, cur=0;
 
+    scenarios.forEach(function(sc){
+      (sc.steps||[]).forEach(function(s,i){
+        if(s.a<rc.first||s.b>rc.first+rc.lines.length-1||s.a>s.b)
+          console.warn('step range outside the outline:',(root.id||sel),sc.name,'step '+(i+1),s.a+'–'+s.b);
+      });
+    });
     function steps(){return scenarios[si].steps;}
     function buildSteps(){
       stepsBox.textContent="";
@@ -843,13 +856,13 @@ window.Explainer=(function(){
 /* ---- Example wiring: replace src/steps with the real argument outline. ---- */
 Explainer.initStepper("#st-main",{
   first:1,
-  src:'THESIS T1 "Remote work raises knowledge-worker productivity."  ¶1\n' +
-      '  PREMISE P1 "Commuting consumes 50+ minutes a day that WFH returns."  ¶2 [empirical]\n' +
-      '    EVIDENCE E1 cites "Bloom et al., Stanford WFH trial"  ¶3\n' +
-      '    WARRANT W1 "Returned time converts to work or recovery."  [unstated]\n' +
-      '  OBJECTION O1 attacks T1 "Collaboration quality degrades remotely."  ¶5\n' +
-      '    REBUTTAL R1 answers O1 "Async tooling covers most collaboration."  ¶6\n' +
-      '      CONCESSION K1 "Open-ended brainstorming is worse remote."  ¶6  // scope, not surrender',
+  src:String.raw`THESIS T1 "Remote work raises knowledge-worker productivity."  ¶1
+  PREMISE P1 "Commuting consumes 50+ minutes a day that WFH returns."  ¶2 [empirical]
+    EVIDENCE E1 cites "Bloom et al., Stanford WFH trial"  ¶3
+    WARRANT W1 "Returned time converts to work or recovery."  [unstated]
+  OBJECTION O1 "Collaboration quality degrades remotely."  ¶5
+    REBUTTAL R1 "Async tooling covers most collaboration; it doesn't cover all of it."  ¶6
+      CONCESSION K1 "Open-ended brainstorming is worse remote."  ¶6  // scope, not surrender`,
   notes:{4:"Unstated warrants are analyst-added — the green + marks them."},
   links:{T1:"#overview"},
   marks:{4:"add"},

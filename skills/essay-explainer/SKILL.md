@@ -59,10 +59,17 @@ outline line numbers, and late outline edits silently shift them.
 <indent> TYPE ID [relation TARGET[, TARGET]] "compact paraphrase"  ¶N[-M]  [tag]…  // commentary
 ```
 
-- **Indent** 2 spaces per level. Nesting implies the relation: a child `supports`
-  its parent; an `OBJECTION` under a node `attacks` it; a `REBUTTAL` under an
-  objection `answers` it. Write the relation explicitly only when it differs or
+- **Indent** 2 spaces per level. Nesting implies the relation, and the child's
+  type fixes which one: a `CLAIM`, `PREMISE`, `EVIDENCE` or `WARRANT` `supports`
+  its parent; an `OBJECTION` `attacks` it; a `REBUTTAL` `answers` it; a
+  `QUALIFIER` `qualifies` it; a `DEFINITION` `defines` a term in it; an `EXAMPLE`
+  `illustrates` it; a `CONCESSION` `concedes` a point against it; an
+  `ASSUMPTION` is something the parent `assumes`; an `IMPLICATION` is something
+  the parent `implies`. Write the relation explicitly only when it differs or
   crosses the tree (`OBJECTION O2 attacks C1, C3`).
+- **`cites`** is the one verb that takes no target: it marks an `EVIDENCE` line
+  whose quoted text names a source (`EVIDENCE E1 cites "Bloom et al., Stanford
+  WFH trial"`).
 - **IDs** are the type letter + a per-type counter (`T1`, `C3`, `O2`) — unique
   page-wide; they anchor the claim inventory and cross-links.
 - **Paraphrase** is always a double-quoted, neutral, atomic restatement in your
@@ -153,18 +160,24 @@ The template ships these; delete what the tier doesn't need.
 
 ## 5 · Build mechanics
 
-Same as `code-explainer` §4 — start from `template.html` in this
-skill's folder, keep both script blocks, write in chunks via the `<!--@NEXT-->`
-pattern, and check embedded strings for backticks, `${`, and literal closing
-script tags. Differences:
+Same as `code-explainer` §4. Read `../code-explainer/SKILL.md` §4–6 before
+building; §6 and §7 below also lean on it. In short: start from `template.html`
+in this skill's folder, keep both script blocks, write the file in chunks (end
+the skeleton with a `<!--@NEXT-->` comment just before `</main>`, then replace
+that comment with each new section followed by the comment again), and check
+embedded strings for backticks, `${`, and literal closing script tags.
+Differences:
 
 - The tokenizer targets AON, not C#/F#: keywords = node types + relation verbs;
   `"…"` paraphrases render as strings; `[tags]` render in the number color;
   `¶` refs render muted; IDs light up via the capitalized-word rule. There is
-  deliberately **no single-quote string rule** — apostrophes in prose are safe.
+  deliberately **no single-quote string rule**, so an apostrophe in a paraphrase
+  renders as plain text.
 - `first` is an outline line number (usually 1), not a source line.
-- Embedded quotes: paraphrases use double quotes inside single-quoted JS strings —
-  watch for apostrophes in the JS delimiter, not the paraphrase.
+- Embed the outline as a `String.raw` template literal, as the template does.
+  Apostrophes, double quotes and backslashes are then literal. In a quoted JS
+  string an apostrophe such as the one in "don't" ends the string and the page
+  fails to load.
 
 ## 6 · Known pitfalls
 
