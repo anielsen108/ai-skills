@@ -96,4 +96,4 @@ An alphabetized or thematically organized glossary of all major terms from the b
 - The guide should be self-sufficient: someone who reads only this guide should be able to participate meaningfully in a discussion of the book.
 
 ## Output
-Save the completed engagement guide as a new file in the same directory as the source document, named: "[Document Title] — Engagement Guide.md". Replace any character a filename cannot hold (such as `:` `/` `?` `*`) with a hyphen. If a file of that name already exists, ask before overwriting it. If the source was pasted rather than given as a file, save to the working directory.
+Save the completed engagement guide as a new file in the same directory as the source document, named: "[Document Title] — Engagement Guide.md". Replace any character a filename cannot hold (such as `:` `/` `?` `*`) with a hyphen. If a file of that name already exists, ask before overwriting it.

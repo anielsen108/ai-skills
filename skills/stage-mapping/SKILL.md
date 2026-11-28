@@ -319,7 +319,7 @@ Transitions feel destabilizing:
 - Conflict between old and new ways of seeing
 - Irritation with those at previous stage
 
-These are *signs of growth*, not pathology.
+These can be *signs of growth* rather than pathology.
 
 ## Language ≠ Stage
 
