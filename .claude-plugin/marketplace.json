@@ -11,7 +11,7 @@
     {
       "name": "ari",
       "source": "./",
-      "description": "Rhetoric and prose review, performance study, concept and discourse analysis, interactive explainers, and civic tools. Skills are invoked as /ari:<skill>."
+      "description": "Rhetoric and prose review, performance study, concept and discourse analysis, explainer videos, and civic tools. Skills are invoked as /ari:<skill>."
     }
   ]
 }

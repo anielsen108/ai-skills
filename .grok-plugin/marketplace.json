@@ -7,7 +7,7 @@
   "plugins": [
     {
       "name": "ari",
-      "description": "Ari Nielsen's skills: rhetoric and prose review, performance study, concept and discourse analysis, interactive explainers, and civic tools.",
+      "description": "Ari Nielsen's skills: rhetoric and prose review, performance study, concept and discourse analysis, explainer videos, and civic tools.",
       "category": "productivity",
       "source": {
         "type": "local",
