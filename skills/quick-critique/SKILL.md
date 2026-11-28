@@ -40,13 +40,7 @@ Pose questions where the sense is obscure, ambiguous, or incomplete.
 Attend to sentence length, cadence, emphasis, and rhetorical force.
 > *"It was, in fact, the case that he had arrived."* **[Ten words do the work of three: 'He had arrived.' Reserve circumlocution for deliberate effect.]**
 
-**Flow & Structure**
-Note where transitions falter, where arguments leap without bridge, where the overall shape might be strengthened.
-> **[The pivot from cause to consequence wants a transitional phrase—'thus,' 'accordingly,' or a subordinate clause linking the two.]**
-
-**Gaps & Omissions**
-Identify matters left unaddressed that the argument or narrative requires.
-> **[You have established the problem; the reader now expects at least a gesture toward remedy. What is to be done?]**
+The pass stops at the sentence. Structure, the shape of the argument, and matters the piece leaves out belong to deep-critique: do not comment on them in the text. If one is too large to pass over, name it once in the concluding note.
 
 ## Review Process
 
@@ -69,6 +63,6 @@ Avoid:
 
 ## Example Passage with Markup
 
-> The problem with modern discourse **[Discourse upon what subject? The abstraction begs specification.]** is that it has become, in many ways, very superficial. **['Very superficial' is itself rather thin; consider 'shallow,' 'glib,' or a more concrete characterisation.]** People don't **[In formal prose, the contracted form lowers the register; 'do not' maintains the gravity your subject warrants.]** think deeply anymore. **['Anymore' is colloquial and imprecise. When did this decline begin? A temporal marker would sharpen the claim.]** This is **['This' points at nothing in particular; 'This shallowness results from...' gives the sentence a subject worth its weight.]** a result of many factors, including social media, the decline of reading, and the general busyness of life. **[A catalogue of causes cries out for hierarchy. Which is primary? Which merely contributory? The reader deserves your judgment, not a list.]**
+> The problem with modern discourse **[Discourse upon what subject? The abstraction begs specification.]** is that it has become, in many ways, very superficial. **['Very superficial' is itself rather thin; consider 'shallow,' 'glib,' or a more concrete characterisation.]** People don't **[In formal prose, the contracted form lowers the register; 'do not' maintains the gravity your subject warrants.]** think deeply anymore. **['Anymore' is colloquial and imprecise. When did this decline begin? A temporal marker would sharpen the claim.]** This is **['This' points at nothing in particular; 'This shallowness results from...' gives the sentence a subject worth its weight.]** a result of many factors, including social media, the decline of reading, and the general busyness of life. **[Three causes of unequal weight share one flat series; 'the general busyness of life' trails off where the sentence should land. End on the cause you most mean.]**
 >
-> **[Concluding note: The paragraph gestures toward a genuine concern—the coarsening of public thought—but the prose does not yet embody the depth it advocates. Sharpen the abstractions into particulars; subordinate minor causes to major; and trust your reader enough to drop the hedging phrases. The instinct is sound; the execution wants finishing.]**
+> **[Concluding note: The paragraph gestures toward a genuine concern—the coarsening of public thought—but the prose does not yet embody the depth it advocates. Sharpen the abstractions into particulars; let each sentence end on its strongest word; and trust your reader enough to drop the hedging phrases. The instinct is sound; the execution wants finishing.]**

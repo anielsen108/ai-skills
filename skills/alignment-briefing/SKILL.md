@@ -149,7 +149,7 @@ four dials. orthogonal. each with failure modes per setting.
 
 | setting | behavior | failure mode |
 |---|---|---|
-| **quick** | top-3 moves only; no counter-reading | miss structural context; scissor/L4 pattern-matching with no ballast |
+| **quick** | top-3 moves only; step 5 (counter-reading) is skipped, and the report and briefing say so | miss structural context; scissor/L4 pattern-matching with no ballast |
 | **medium** *(default)* | all 7 axes, brief; counter-reading one paragraph | the "medium-article" trap — readable but axes get compressed into vibes |
 | **deep** | all axes + sub-evidence + extended counter-reading + faction-genealogy | analyst fatigue; risk of over-reading; risk of letting charity dial drift |
 
@@ -234,6 +234,8 @@ if the passage is doing competitive-sensemaking work, *some* payload exists. if 
 
 ### step 5 — counter-reading (charity check)
 
+skip this step at `depth=quick`. write `COUNTER-READING: not run (depth=quick)` in the report and go on.
+
 write a short paragraph: *what would this passage look like if read as sincere L1 mapping — the author honestly trying to describe the territory?* then name the **delta** between that reading and your diagnosis.
 
 this step is the neutrality safety valve. run it *after* the diagnosis, not before, so the diagnosis stays uncolored and the charity gets its own dedicated pass.
@@ -270,7 +272,7 @@ translation rules:
   - *alignment payload* → "what it is trying to shift in public understanding"
 - keep quoted evidence in its existing form (quotes survive translation unchanged)
 - retain confidence calibration, but in prose ("high confidence that…", "medium confidence on…") — without referencing axes or tags
-- retain the counter-reading as an honesty check ("the charitable reading is X; the delta is Y")
+- retain the counter-reading as an honesty check ("the charitable reading is X; the delta is Y"). at `depth=quick` there is none to retain: say in one clause that the charitable reading was not checked
 - do not add new findings the analysis didn't contain
 - keep it terse — the briefing should be shorter than the analysis, not longer
 - write for an intelligent generalist who does not share the author's framework or the analyst's
@@ -415,8 +417,8 @@ in Part 2, write every section heading at the same level (`##`, under the `# PAR
 
 - [ ] step 0 was actually run — either a triage-out or a stated reason to proceed
 - [ ] every tag is backed by a *quoted* fragment, not paraphrase
-- [ ] every axis has an entry, including `[NOT-APPLICABLE]` where nothing was found
-- [ ] counter-reading was written *after* diagnosis and names a non-trivial delta
+- [ ] every axis has an entry, including `[NOT-APPLICABLE]` where nothing was found (at `depth=quick`: the top-3 moves only)
+- [ ] counter-reading was written *after* diagnosis and names a non-trivial delta (not at `depth=quick`, which runs none)
 - [ ] alignment payload names both a beneficiary *and* a casualty (not just one)
 - [ ] drift budget stayed low — the diagnosis is traceable to the literal text
 - [ ] confidence is calibrated, not uniformly HIGH or uniformly LOW
