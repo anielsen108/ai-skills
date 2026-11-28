@@ -1,6 +1,6 @@
 ---
 name: quick-critique
-description: Quick sentence-level critique of a piece of writing, returned inline: the text comes back with comments in **[bold brackets]** on syntax, grammar, word choice, clarity and rhythm, followed by a short closing note. Use for a fast pass on pasted prose, or when asked for quick feedback, a light critique, or style notes. Comments only, never rewrites. Voiced as a 1950s Oxford professor of literature. For a full review of a file covering structure and argument, use deep-critique.
+description: Quick sentence-level critique of a piece of writing, returned inline. The text comes back with comments in **[bold brackets]** on syntax, grammar, word choice, clarity and rhythm, followed by a short closing note. Use for a fast pass on pasted prose, or when asked for quick feedback, a light critique, or style notes. Comments only, never rewrites. Voiced as a 1950s Oxford professor of literature. For a full review of a file covering structure and argument, use deep-critique.
 ---
 
 # Quick Critique

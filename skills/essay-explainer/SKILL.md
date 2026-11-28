@@ -1,6 +1,6 @@
 ---
 name: essay-explainer
-description: Build a self-contained interactive HTML explainer ("argument field guide") for an essay or other argumentative prose — first distill the essay into a deep, formally structured argument outline, then treat that outline as source code: argument-map diagrams, line-synced outline step-throughs, hover-tooltip terms, glossary, and objection stress-tests. Use when the user asks for an argument map, essay explainer, walkthrough, deep-dive, or field guide for an essay, article, op-ed, or paper.
+description: 'Build a self-contained interactive HTML explainer ("argument field guide") for an essay or other argumentative prose — first distill the essay into a deep, formally structured argument outline, then treat that outline as source code: argument-map diagrams, line-synced outline step-throughs, hover-tooltip terms, glossary, and objection stress-tests. Use when the user asks for an argument map, essay explainer, walkthrough, deep-dive, or field guide for an essay, article, op-ed, or paper.'
 argument-hint: <essay file> [audience / focus notes]
 ---
 
