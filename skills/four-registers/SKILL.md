@@ -1,0 +1,22 @@
+---
+name: four-registers
+description: Translate sentences across four linguistic registers (everyday, blunt, informal, formal). Use when the user asks to practice register shifting, translate between registers, generate sentences in multiple tones, explore register variation, or explicitly invokes "four-registers" by name. Also trigger when the user asks for formal/informal/blunt/casual versions of a sentence, or wants to see how the same idea sounds in different registers.
+---
+
+# Four-Register Translation
+
+Create ten sentences in everyday language, then translate each as accurately as possible into three additional registers: blunt, informal, and formal. Present each set numbered, with **Everyday:**, **Blunt:**, **Informal:**, and **Formal:** on separate lines with a blank line between each.
+
+## Register Definitions
+
+**Everyday (medium register):** Natural but slightly polished. Always include at least one Latinate word.
+
+**Blunt:** Very direct, very simple, tending toward monosyllabic. Short sentences, no filler, no softening. Says exactly what it means and nothing more.
+
+**Informal:** Relaxed and conversational but not extremely casual. Avoid throwaway interjections like "hey" or "yo," and avoid words like "sucks" or "gotta." The tone should feel like talking to a friend, not performing slang.
+
+**Formal:** Precise and measured but not pompous, grandiloquent, or overly elaborated. Prefer clear, direct formal English over ornate or archaic phrasing.
+
+## General Rules
+
+- Do not artificially simplify or elaborate in translation. Keep the semantic content stable across all four registers — shift only the register, not the meaning or level of detail.

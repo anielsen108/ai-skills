@@ -1,0 +1,869 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>TITLE — An Argument Field Guide</title>
+<!-- Regeneration metadata: fill at generation time (see SKILL.md §regen) -->
+<meta name="explainer-source" content="RELATIVE/PATH/TO/essay.md">
+<meta name="explainer-source-sha" content="GIT-BLOB-SHA-OF-SOURCE">
+<meta name="explainer-generated" content="YYYY-MM-DD">
+<!-- Favicon: inline SVG data URI. Swap the glyph/color per subject. -->
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' rx='18' fill='%230B667F'/%3E%3Ctext x='50' y='70' font-size='54' text-anchor='middle' fill='white' font-family='Georgia,serif'%3E%E2%88%B4%3C/text%3E%3C/svg%3E">
+<!--
+  essay-explainer template (deluxe scaffold — trim per SKILL.md tiers).
+  Derived from code-explainer: same chrome + Explainer library; the
+  tokenizer targets argument outline notation (AON), not C#/F#.
+  Replace ALL-CAPS placeholders and example content. Keep: the token system,
+  the pre.code code reset, tooltip CSS, both scripts.
+  THEMING: set the 4 hue tokens + 3 neutrals per theme; every -soft/muted/line
+  color derives via color-mix() — do not hand-pick derived colors.
+-->
+<style>
+:root{
+  /* base tokens — the only colors you choose (light) */
+  --bg:#F4F6F7; --surface:#FFFFFF; --ink:#1B2A33;
+  --accent:#0B667F; --good:#1A7A4A; --bad:#A63446; --warn:#7A5200;
+  /* code panel (constant across themes) */
+  --code-bg:#122029; --code-ink:#D8E6EE; --code-mut:#7E97A6;
+  --code-str:#A5D6A7; --code-kw:#7FBFD9; --code-ty:#8FD3E8; --code-nu:#E3C08A;
+  /* derived — recompute automatically per theme */
+  --surface2:color-mix(in srgb, var(--ink) 6%, var(--surface));
+  --muted:color-mix(in srgb, var(--ink) 62%, var(--bg));
+  --line:color-mix(in srgb, var(--ink) 14%, var(--bg));
+  --accent-soft:color-mix(in srgb, var(--accent) 13%, var(--surface));
+  --good-soft:color-mix(in srgb, var(--good) 13%, var(--surface));
+  --bad-soft:color-mix(in srgb, var(--bad) 13%, var(--surface));
+  --warn-soft:color-mix(in srgb, var(--warn) 15%, var(--surface));
+  --hl:color-mix(in srgb, var(--accent) 28%, var(--code-bg));
+  --tip-bg:var(--ink); --tip-ink:var(--bg);
+}
+@media (prefers-color-scheme: dark){
+  :root{
+    --bg:#0E161B; --surface:#152028; --ink:#DCE7ED;
+    --accent:#5FC2DD; --good:#54C68F; --bad:#E5697B; --warn:#E3B341;
+  }
+}
+:root[data-theme="dark"]{
+  --bg:#0E161B; --surface:#152028; --ink:#DCE7ED;
+  --accent:#5FC2DD; --good:#54C68F; --bad:#E5697B; --warn:#E3B341;
+}
+:root[data-theme="light"]{
+  --bg:#F4F6F7; --surface:#FFFFFF; --ink:#1B2A33;
+  --accent:#0B667F; --good:#1A7A4A; --bad:#A63446; --warn:#7A5200;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth; scroll-padding-top:4.5rem}
+@media (prefers-reduced-motion: reduce){
+  html{scroll-behavior:auto}
+  *,*::before,*::after{transition:none !important; animation:none !important}
+}
+body{margin:0; background:var(--bg); color:var(--ink);
+  font:16px/1.65 "Segoe UI", system-ui, -apple-system, sans-serif}
+h1,h2,h3{font-family:Cambria,"Palatino Linotype",Georgia,serif; text-wrap:balance; line-height:1.2}
+h1{font-size:2.4rem; margin:.2rem 0 .6rem; font-weight:700}
+h2{font-size:1.7rem; margin:0 0 .8rem; border-bottom:2px solid var(--line); padding-bottom:.45rem}
+h3{font-size:1.2rem; margin:1.6rem 0 .5rem}
+p{max-width:72ch; margin:.7rem 0}
+code, pre, .mono{font-family:"Cascadia Code","Cascadia Mono",Consolas,monospace}
+code{background:var(--surface2); border:1px solid var(--line); border-radius:4px; padding:.05em .35em; font-size:.86em}
+a{color:var(--accent)}
+.eyebrow{font-size:.72rem; font-weight:600; letter-spacing:.14em; text-transform:uppercase; color:var(--accent); margin:0 0 .2rem}
+
+/* ---------- chrome: progress bar, back-to-top, anchors, collapse ---------- */
+#progress{position:fixed; top:0; left:0; height:3px; width:0; background:var(--accent); z-index:60}
+#toTop{position:fixed; right:1.2rem; bottom:1.2rem; z-index:45; display:none;
+  background:var(--surface); color:var(--accent); border:1px solid var(--line); border-radius:99px;
+  width:2.4rem; height:2.4rem; font-size:1.1rem; cursor:pointer; box-shadow:0 2px 10px rgba(0,0,0,.15)}
+#toTop.show{display:block}
+.anch{margin-left:.45rem; font-size:.8rem; color:var(--muted); background:none; border:none;
+  cursor:pointer; opacity:0; transition:opacity .12s; font-family:inherit}
+h2:hover .anch,h3:hover .anch,.anch:focus-visible{opacity:1}
+.anch.done{color:var(--good)}
+.clps{float:right; background:none; border:none; color:var(--muted); cursor:pointer;
+  font-size:.9rem; padding:.1rem .4rem; font-family:inherit}
+.clps:hover{color:var(--accent)}
+section.collapsed > *:not(h2){display:none !important}
+section.collapsed h2{opacity:.65}
+
+/* ---------- shell ---------- */
+.top{position:sticky; top:0; z-index:40; display:flex; align-items:center; gap:1rem;
+  padding:.55rem 1.2rem; background:var(--surface); border-bottom:1px solid var(--line)}
+.top .t{font-family:Cambria,Georgia,serif; font-weight:700; font-size:1.02rem}
+.top .path{color:var(--muted); font-size:.8rem}
+.top button{margin-left:auto; background:var(--surface2); color:var(--ink); border:1px solid var(--line);
+  border-radius:6px; padding:.3rem .7rem; cursor:pointer; font:inherit; font-size:.82rem}
+.top button:hover{border-color:var(--accent)}
+.shell{display:grid; grid-template-columns:230px minmax(0,1fr); gap:2.2rem; max-width:1180px; margin:0 auto; padding:1.6rem 1.2rem 4rem}
+main{min-width:0}
+section{margin:0 0 3.2rem}
+
+/* ---------- toc + search ---------- */
+.toc{position:sticky; top:4rem; align-self:start; font-size:.86rem; max-height:calc(100vh - 5rem); overflow-y:auto}
+.toc a{display:block; color:var(--muted); text-decoration:none; padding:.22rem .6rem; border-left:2px solid var(--line)}
+.toc a:hover{color:var(--accent); border-left-color:var(--accent)}
+.toc a.on{color:var(--accent); border-left-color:var(--accent); font-weight:600}
+.toc a.sub{padding-left:1.4rem; font-size:.8rem}
+#pageSearch{width:100%; margin:.4rem 0 .7rem; padding:.35rem .6rem; font:inherit; font-size:.82rem;
+  background:var(--surface); color:var(--ink); border:1px solid var(--line); border-radius:6px}
+#pageSearch:focus-visible{outline:2px solid var(--accent); outline-offset:1px}
+.kbdhint{font-size:.7rem; color:var(--muted); margin-top:.8rem; line-height:1.9}
+.kbdhint kbd{background:var(--surface2); border:1px solid var(--line); border-radius:4px; padding:0 .35em; font-size:.9em}
+@media (max-width:980px){
+  .shell{grid-template-columns:1fr}
+  .toc{position:static; max-height:none; display:flex; flex-wrap:wrap; gap:.2rem .6rem; border-bottom:1px solid var(--line); padding-bottom:1rem}
+  .toc a{border-left:none; padding:.15rem .4rem}
+  .toc a.sub,.kbdhint{display:none}
+  .toc .eyebrow,#pageSearch{width:100%}
+}
+
+/* ---------- hero ---------- */
+.hero .sub{color:var(--muted); font-size:1.08rem; max-width:64ch}
+.facts{display:flex; flex-wrap:wrap; gap:.5rem; margin:1.2rem 0 0; padding:0; list-style:none}
+.facts li{background:var(--surface); border:1px solid var(--line); border-radius:6px; padding:.35rem .7rem; font-size:.8rem}
+.facts b{color:var(--accent); font-weight:600; margin-right:.35em}
+
+/* ---------- cards, callouts, tldr ---------- */
+.card{background:var(--surface); border:1px solid var(--line); border-radius:10px; padding:1rem 1.2rem; margin:1rem 0}
+.callout{border-left:4px solid var(--accent); background:var(--accent-soft); border-radius:0 8px 8px 0; padding:.7rem 1rem; margin:1rem 0; max-width:78ch}
+.callout.warn{border-left-color:var(--warn); background:var(--warn-soft)}
+.callout.bad{border-left-color:var(--bad); background:var(--bad-soft)}
+.callout.good{border-left-color:var(--good); background:var(--good-soft)}
+.callout p{margin:.3rem 0}
+.grid2{display:grid; grid-template-columns:repeat(auto-fit,minmax(290px,1fr)); gap:1rem}
+details.tldr{background:var(--accent-soft); border:1px solid var(--line); border-radius:8px; padding:.5rem .9rem; margin:.8rem 0; max-width:78ch}
+details.tldr summary{cursor:pointer; font-weight:600; font-size:.85rem; color:var(--accent)}
+details.tldr p{margin:.5rem 0 .2rem; font-size:.9rem}
+
+/* ---------- pills ---------- */
+.pill{display:inline-block; border-radius:99px; padding:.05rem .6rem; font-size:.74rem; font-weight:600; letter-spacing:.02em}
+.pill.ok{background:var(--good-soft); color:var(--good)}
+.pill.no{background:var(--bad-soft); color:var(--bad)}
+.pill.info{background:var(--accent-soft); color:var(--accent)}
+.pill.warn{background:var(--warn-soft); color:var(--warn)}
+
+/* ---------- hover terms: <a class="term" href="#g-x" data-tip="..."> ---------- */
+.term{position:relative; border-bottom:1.5px dashed var(--accent); cursor:help; text-decoration:none; color:inherit}
+.term::after{content:attr(data-tip); position:absolute; left:50%; bottom:calc(100% + 10px);
+  transform:translateX(-50%); width:max-content; max-width:34ch;
+  background:var(--tip-bg); color:var(--tip-ink); font-size:.78rem; line-height:1.45;
+  padding:.55rem .75rem; border-radius:8px; box-shadow:0 4px 18px rgba(0,0,0,.25);
+  opacity:0; visibility:hidden; transition:opacity .12s; z-index:50; pointer-events:none;
+  white-space:normal; text-align:left; font-family:"Segoe UI",system-ui,sans-serif; font-weight:400}
+.term::before{content:""; position:absolute; left:50%; bottom:calc(100% + 4px); transform:translateX(-50%);
+  border:6px solid transparent; border-top-color:var(--tip-bg);
+  opacity:0; visibility:hidden; transition:opacity .12s; z-index:50}
+.term:hover::after,.term:focus-visible::after,
+.term:hover::before,.term:focus-visible::before{opacity:1; visibility:visible}
+.term:focus-visible{outline:2px solid var(--accent); outline-offset:2px}
+
+/* ---------- tables ---------- */
+.tablewrap{overflow-x:auto; border:1px solid var(--line); border-radius:10px; background:var(--surface); margin:1rem 0}
+table{border-collapse:collapse; width:100%; font-size:.88rem}
+th{font-size:.72rem; text-transform:uppercase; letter-spacing:.08em; color:var(--muted); text-align:left}
+th,td{padding:.55rem .9rem; border-bottom:1px solid var(--line); vertical-align:top}
+tbody tr:last-child td{border-bottom:none}
+td .mono{font-size:.82rem; word-break:break-all}
+tbody tr:hover{background:var(--surface2)}
+
+/* ---------- code panels ---------- */
+.codewrap{background:var(--code-bg); border-radius:10px; overflow-x:auto; margin:1rem 0; border:1px solid var(--line)}
+.codehead{position:sticky; left:0; display:flex; gap:.8rem; align-items:baseline; padding:.5rem .9rem; font-size:.75rem; color:var(--code-mut); border-bottom:1px solid rgba(255,255,255,.08)}
+.codehead b{color:var(--code-ink); font-weight:600}
+.copybtn{margin-left:auto; background:none; border:1px solid rgba(255,255,255,.2); color:var(--code-mut);
+  border-radius:5px; padding:.1rem .55rem; cursor:pointer; font:inherit; font-size:.72rem}
+.copybtn:hover{color:var(--code-ink); border-color:var(--code-ink)}
+pre.code{margin:0; padding:.7rem 0; color:var(--code-ink); font-size:.8rem; line-height:1.55; min-width:max-content}
+/* CRITICAL: without this reset the global inline-code pill style leaks into
+   every generated code line and destroys contrast on the dark panel. */
+pre.code code{background:none; border:none; border-radius:0; padding:0; font-size:inherit; color:inherit}
+.ln{display:flex; align-items:baseline; padding:0 .9rem 0 0; min-width:100%}
+.ln .n{width:3.4em; flex:none; text-align:right; padding-right:1em; color:var(--code-mut); user-select:none}
+.ln.on{background:var(--hl); box-shadow:inset 3px 0 0 var(--accent)}
+.ln.on .n{color:var(--accent)}
+.ln.hit{background:color-mix(in srgb, var(--warn) 22%, var(--code-bg))}
+/* syntax tokens */
+.cm{color:var(--code-mut); font-style:italic}
+.st{color:var(--code-str)}
+.kw{color:var(--code-kw)}
+.ty{color:var(--code-ty)}
+.nu{color:var(--code-nu)}
+a.idlink{color:var(--code-ty); text-decoration:underline dotted; text-underline-offset:3px}
+/* diff + arrange/act/assert marks (opts.marks) */
+.ln.add{background:color-mix(in srgb, var(--good) 16%, var(--code-bg))}
+.ln.del{background:color-mix(in srgb, var(--bad) 16%, var(--code-bg))}
+.ln.add .n::after{content:"+"; color:var(--good); margin-left:.3em}
+.ln.del .n::after{content:"−"; color:var(--bad); margin-left:.3em}
+.ln.aaa-arrange{box-shadow:inset 3px 0 0 var(--code-mut)}
+.ln.aaa-act{box-shadow:inset 3px 0 0 var(--code-kw)}
+.ln.aaa-assert{box-shadow:inset 3px 0 0 var(--code-str)}
+/* line notes (opts.notes) */
+.notebtn{background:none; border:none; color:var(--code-kw); cursor:pointer; font-size:.8rem; padding:0 .4rem; opacity:.7}
+.notebtn:hover,.notebtn[aria-expanded="true"]{opacity:1}
+.noterow{padding:.4rem 1rem .4rem 4.4em; font-size:.78rem; color:var(--code-ink);
+  background:color-mix(in srgb, var(--accent) 14%, var(--code-bg));
+  border-left:3px solid var(--accent); white-space:normal; max-width:70ch;
+  font-family:"Segoe UI",system-ui,sans-serif}
+/* folds (opts.folds) */
+.foldrow{display:block; width:100%; text-align:left; background:none; border:none; cursor:pointer;
+  color:var(--code-mut); font:inherit; font-size:.75rem; padding:.1rem .9rem .1rem 4.4em; font-style:italic}
+.foldrow:hover{color:var(--code-ink)}
+
+/* ---------- stepper ---------- */
+.stepper{display:grid; grid-template-columns:270px minmax(0,1fr); gap:1rem; margin:1.2rem 0}
+@media (max-width:900px){.stepper{grid-template-columns:1fr}}
+.steps{display:flex; flex-direction:column; gap:.35rem; align-self:start}
+.step{text-align:left; background:var(--surface); border:1px solid var(--line); border-radius:8px;
+  padding:.5rem .7rem; cursor:pointer; font:inherit; font-size:.85rem; color:var(--ink)}
+.step .k{display:inline-block; width:1.5em; color:var(--accent); font-weight:700; font-family:Consolas,monospace}
+.step:hover{border-color:var(--accent)}
+.step.on{border-color:var(--accent); background:var(--accent-soft); font-weight:600}
+.steppane{display:flex; flex-direction:column; min-width:0}
+.stepexpl{background:var(--surface); border:1px solid var(--line); border-radius:10px; padding:.8rem 1rem; margin-bottom:.8rem; font-size:.92rem}
+.stepexpl h4{margin:.1rem 0 .4rem; font-size:1rem; color:var(--accent)}
+.stepexpl p{margin:.35rem 0; max-width:none}
+.stepnav{display:flex; gap:.5rem; margin-top:.6rem; align-items:center}
+.stepnav button{background:var(--surface2); border:1px solid var(--line); color:var(--ink); border-radius:6px; padding:.25rem .8rem; cursor:pointer; font:inherit; font-size:.8rem}
+.stepnav button:hover{border-color:var(--accent)}
+.stepnav select{margin-left:auto; background:var(--surface); color:var(--ink); border:1px solid var(--line);
+  border-radius:6px; padding:.2rem .5rem; font:inherit; font-size:.8rem}
+/* position:relative is REQUIRED for the offsetTop scroll math in the stepper JS */
+.stepper .codewrap{margin:0; max-height:430px; overflow-y:auto; position:relative}
+
+/* ---------- diagrams: horizontal flow ---------- */
+.diagram{overflow-x:auto; padding:1.4rem 1rem; background:var(--surface); border:1px solid var(--line); border-radius:10px; margin:1rem 0; position:relative}
+.flowrow{display:flex; align-items:center; gap:.4rem; min-width:max-content; margin:0 auto; width:max-content}
+.node{background:var(--surface2); border:1.5px solid var(--line); border-radius:8px;
+  padding:.5rem .8rem; text-align:center; font-size:.82rem; line-height:1.35; max-width:180px}
+.node b{display:block; font-size:.86rem}
+.node small{color:var(--muted); font-size:.72rem}
+.node.hero-node{border-color:var(--accent); background:var(--accent-soft); box-shadow:0 0 0 3px var(--accent-soft)}
+.node.ext{border-style:dashed}
+.node.obj{border-color:var(--bad); background:var(--bad-soft)}
+.node.reb{border-color:var(--good); background:var(--good-soft)}
+a.node{display:block; color:inherit; text-decoration:none; cursor:pointer}
+a.node:hover{border-color:var(--accent)}
+.arrow{color:var(--accent); font-weight:700; display:flex; flex-direction:column; align-items:center; font-size:1.1rem; line-height:1}
+.arrow small{font-size:.62rem; color:var(--muted); font-weight:400; letter-spacing:.03em; white-space:nowrap}
+/* ---------- diagrams: vertical decision flow ---------- */
+.vflow{display:flex; flex-direction:column; align-items:center; gap:0; min-width:min-content}
+.vnode{background:var(--surface2); border:1.5px solid var(--line); border-radius:8px; padding:.55rem .9rem; font-size:.85rem; text-align:center; max-width:44ch}
+.vnode.q{border-color:var(--warn); background:var(--warn-soft)}
+.vnode.act{border-color:var(--accent)}
+.vnode.end-ok{border-color:var(--good); background:var(--good-soft)}
+.vnode.end-bad{border-color:var(--bad); background:var(--bad-soft)}
+.vline{width:2px; height:1.1rem; background:var(--accent)}
+.branch{display:flex; gap:2.2rem; align-items:flex-start}
+.branch > div{display:flex; flex-direction:column; align-items:center}
+.blabel{font-size:.7rem; font-weight:700; letter-spacing:.05em; padding:.05rem .5rem; border-radius:99px; margin:.2rem 0}
+.blabel.yes{background:var(--good-soft); color:var(--good)}
+.blabel.no{background:var(--bad-soft); color:var(--bad)}
+.blabel.neutral{background:var(--accent-soft); color:var(--accent)}
+/* ---------- diagrams: sequence ----------
+   <div class="seq" style="--n:3">
+     <div class="actors"><div class="actor">A</div>…×n</div>
+     <div class="rows lanes-3">
+       <div class="row"><div class="msg" style="grid-column:1/3;--span:2"><span>label</span></div></div>
+       <div class="row"><div class="msg back" style="grid-column:2/4;--span:2"><span>reply</span></div></div>
+     </div>
+   </div>                                                                    */
+.seq{min-width:max-content; margin:0 auto}
+.seq .actors,.seq .row{display:grid; grid-template-columns:repeat(var(--n),minmax(130px,1fr)); gap:0}
+.seq .actor{background:var(--surface2); border:1.5px solid var(--line); border-radius:8px;
+  padding:.4rem .6rem; margin:0 .6rem; text-align:center; font-size:.82rem; font-weight:600}
+.seq .rows{position:relative}
+.seq .rows.lanes-2{background:
+  repeating-linear-gradient(to bottom,var(--line) 0 4px,transparent 4px 9px) no-repeat 25% 0/1px 100%,
+  repeating-linear-gradient(to bottom,var(--line) 0 4px,transparent 4px 9px) no-repeat 75% 0/1px 100%}
+.seq .rows.lanes-3{background:
+  repeating-linear-gradient(to bottom,var(--line) 0 4px,transparent 4px 9px) no-repeat 16.667% 0/1px 100%,
+  repeating-linear-gradient(to bottom,var(--line) 0 4px,transparent 4px 9px) no-repeat 50% 0/1px 100%,
+  repeating-linear-gradient(to bottom,var(--line) 0 4px,transparent 4px 9px) no-repeat 83.333% 0/1px 100%}
+.seq .rows.lanes-4{background:
+  repeating-linear-gradient(to bottom,var(--line) 0 4px,transparent 4px 9px) no-repeat 12.5% 0/1px 100%,
+  repeating-linear-gradient(to bottom,var(--line) 0 4px,transparent 4px 9px) no-repeat 37.5% 0/1px 100%,
+  repeating-linear-gradient(to bottom,var(--line) 0 4px,transparent 4px 9px) no-repeat 62.5% 0/1px 100%,
+  repeating-linear-gradient(to bottom,var(--line) 0 4px,transparent 4px 9px) no-repeat 87.5% 0/1px 100%}
+.seq .row{height:2.6rem; align-items:end}
+.seq .msg{position:relative; height:0; border-top:2px solid var(--accent);
+  margin:0 calc(50% / var(--span,2)); align-self:center}
+.seq .msg::after{content:""; position:absolute; right:-2px; top:-6px; border:5px solid transparent; border-left-color:var(--accent)}
+.seq .msg.back{border-top-style:dashed}
+.seq .msg.back::after{right:auto; left:-2px; border-left-color:transparent; border-right-color:var(--accent)}
+.seq .msg > span{position:absolute; left:50%; transform:translate(-50%,-120%); font-size:.72rem;
+  color:var(--muted); background:var(--surface); padding:0 .4rem; white-space:nowrap}
+/* ---------- diagrams: zoom/pan + layers ---------- */
+.zoomctl{position:absolute; top:.5rem; right:.5rem; display:flex; gap:.25rem; z-index:5}
+.zoomctl button{background:var(--surface); border:1px solid var(--line); color:var(--ink);
+  border-radius:5px; width:1.7rem; height:1.7rem; cursor:pointer; font:inherit; font-size:.85rem}
+.zoomctl button:hover{border-color:var(--accent)}
+.diagram.zoomable .zoomview{transform-origin:0 0; width:max-content; margin:0 auto}
+.diagram.zoomable.dragging{cursor:grabbing; user-select:none}
+.layerchips{display:flex; gap:.4rem; margin:0 0 .9rem; flex-wrap:wrap}
+.chip{background:var(--surface); border:1px solid var(--line); color:var(--muted);
+  border-radius:99px; padding:.15rem .8rem; cursor:pointer; font:inherit; font-size:.76rem}
+.chip.on{background:var(--accent-soft); border-color:var(--accent); color:var(--accent); font-weight:600}
+[data-layers].layer-off{display:none !important}
+
+/* ---------- test cards ---------- */
+.testcard{border-left:4px solid var(--accent)}
+.testcard h3{margin-top:0; font-family:Consolas,monospace; font-size:.95rem; font-weight:600; word-break:break-all}
+.testcard .aim{font-size:.9rem}
+.testcard .verifies{font-size:.82rem; color:var(--muted)}
+
+/* ---------- glossary ---------- */
+.gloss{display:grid; grid-template-columns:repeat(auto-fill,minmax(300px,1fr)); gap:1rem}
+.gitem{background:var(--surface); border:1px solid var(--line); border-radius:10px; padding:.9rem 1.1rem}
+.gitem h3{margin:0 0 .35rem; font-size:1.02rem; color:var(--accent)}
+.gitem p{font-size:.87rem; margin:.3rem 0; max-width:none}
+.gitem .infile{font-size:.78rem; color:var(--muted); border-top:1px dashed var(--line); margin-top:.6rem; padding-top:.5rem}
+.gitem:target{border-color:var(--accent); box-shadow:0 0 0 3px var(--accent-soft)}
+.gitem.dim{display:none}
+
+footer{color:var(--muted); font-size:.8rem; border-top:1px solid var(--line); padding-top:1rem}
+
+/* ---------- print ---------- */
+@media print{
+  .top,.toc,#toTop,#progress,.stepnav,.copybtn,.anch,.clps,.notebtn,.layerchips,.zoomctl,#pageSearch,.kbdhint{display:none !important}
+  .shell{display:block; max-width:none; padding:0}
+  section.collapsed > *:not(h2){display:revert !important}
+  .stepper{grid-template-columns:1fr}
+  .stepper .codewrap{max-height:none; overflow:visible}
+  .codewrap{overflow:visible}
+  pre.code{min-width:0; white-space:pre-wrap}
+  .ln{min-width:0}
+  .card,.callout,.gitem,.codewrap,.testcard{break-inside:avoid}
+  .noterow{display:block !important}
+  a.term{border-bottom:none}
+}
+</style>
+</head>
+<body>
+<div id="progress" aria-hidden="true"></div>
+<header class="top">
+  <span class="t">ESSAY TITLE</span>
+  <span class="path">AUTHOR · VENUE, YEAR</span>
+  <button id="themeBtn" type="button" aria-label="Toggle color theme">◐ Theme</button>
+</header>
+<div class="shell">
+<nav class="toc" aria-label="Contents">
+  <p class="eyebrow">Contents</p>
+  <input id="pageSearch" type="search" placeholder="Filter terms &amp; outline…" aria-label="Filter glossary terms and outline lines">
+  <a href="#overview">1 · What this essay argues</a>
+  <a href="#stepthrough">2 · Walkthrough</a>
+  <a href="#diagrams">3 · Diagrams</a>
+  <a href="#glossary">4 · Glossary</a>
+  <!-- one link per section; class="sub" for subsections -->
+  <p class="kbdhint"><kbd>[</kbd> <kbd>]</kbd> sections · <kbd>←</kbd> <kbd>→</kbd> stepper</p>
+</nav>
+<main>
+
+<section class="hero" id="overview">
+  <p class="eyebrow">Argument field guide · SOURCE</p>
+  <h1>ESSAY TITLE</h1>
+  <p class="sub">THE THESIS, STATED IN ONE SENTENCE, with a
+  <a class="term" tabindex="0" href="#g-term" data-tip="Tooltip definition — every term links to its glossary card.">domain term</a>.</p>
+  <ul class="facts">
+    <li><b>Author</b>…</li><li><b>Thesis type</b>…</li><li><b>Paragraphs</b>…</li><li><b>Claims</b>…</li><li><b>Objections</b>…</li>
+  </ul>
+  <details class="tldr"><summary>TL;DR</summary><p>Optional one-paragraph section summary.</p></details>
+</section>
+
+<section id="stepthrough">
+  <h2>2 · Walkthrough: THE MAIN LINE</h2>
+  <!-- Stepper container: Explainer.initStepper('#st-main', cfg) wires everything.
+       Multiple steppers per page = multiple containers + one init call each. -->
+  <div class="stepper" id="st-main">
+    <div class="steps" role="tablist" aria-label="Walkthrough steps"></div>
+    <div class="steppane">
+      <div class="stepexpl" role="tabpanel" aria-live="polite"></div>
+      <div class="codewrap">
+        <div class="codehead"><b>Argument outline</b> lines A–B · SEGMENT</div>
+        <pre class="code"></pre>
+      </div>
+      <div class="stepnav">
+        <button type="button" class="prev">← Prev</button>
+        <button type="button" class="next">Next →</button>
+        <select class="scen" hidden aria-label="Scenario"></select>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="diagrams">
+  <h2>3 · Diagram components (delete what you don't use)</h2>
+
+  <!-- argument map; nodes may be <a class="node" href="#section"> to deep-link;
+       .obj/.reb tint objections/rebuttals; .ext (dashed) = beyond the essay -->
+  <div class="diagram" role="img" aria-label="DESCRIBE THE ARGUMENT MAP.">
+    <div class="flowrow">
+      <a class="node" href="#overview"><b>Premise P1</b><small>clickable node</small></a>
+      <div class="arrow">→<small>supports</small></div>
+      <div class="node hero-node"><b>Thesis T1</b><small>this essay</small></div>
+      <div class="arrow">←<small>attacks</small></div>
+      <div class="node obj"><b>Objection O1</b><small>red = against</small></div>
+      <div class="arrow">←<small>answers</small></div>
+      <div class="node reb"><b>Rebuttal R1</b><small>green = defense</small></div>
+    </div>
+  </div>
+
+  <!-- zoomable + layered: add class="zoomable", wrap content in .zoomview,
+       add .layerchips; elements with data-layers show only when a listed layer chip is on -->
+  <div class="diagram zoomable" role="img" aria-label="DESCRIBE.">
+    <div class="layerchips">
+      <button type="button" class="chip on" data-layer="main">Main line</button>
+      <button type="button" class="chip on" data-layer="obj">Objections</button>
+    </div>
+    <div class="zoomview">
+      <div class="vflow">
+        <div class="vnode q">Accept premise P1?</div>
+        <div class="vline" data-layers="main"></div>
+        <div class="vnode end-ok" data-layers="main">thesis stands</div>
+        <div class="vline" data-layers="obj"></div>
+        <div class="vnode end-bad" data-layers="obj">thesis falls to O1</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- sequence diagram: --n = participant count; lanes-N must match; --span = columns a message crosses -->
+  <div class="diagram" role="img" aria-label="DESCRIBE THE SEQUENCE.">
+    <div class="seq" style="--n:3">
+      <div class="actors"><div class="actor">Author</div><div class="actor">Skeptic</div><div class="actor">Evidence</div></div>
+      <div class="rows lanes-3">
+        <div class="row"><div class="msg" style="grid-column:1/3;--span:2"><span>claim C1</span></div></div>
+        <div class="row"><div class="msg back" style="grid-column:1/3;--span:2"><span>objection O1</span></div></div>
+        <div class="row"><div class="msg" style="grid-column:2/4;--span:2"><span>demands proof</span></div></div>
+        <div class="row"><div class="msg back" style="grid-column:2/4;--span:2"><span>E1 cited in rebuttal R1</span></div></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="glossary">
+  <h2>4 · Glossary</h2>
+  <div class="gloss">
+    <div class="gitem" id="g-term"><h3>Domain term</h3>
+      <p>Definition. <a href="https://plato.stanford.edu/">Authoritative reference</a> link when one exists.</p>
+      <p class="infile">In this essay: where it appears. · Appears in §1, §2.</p></div>
+  </div>
+</section>
+
+<footer>
+  <p>Argument field guide to <span class="mono">SOURCE/PATH.md</span> · generated GENERATED-DATE from commit <span class="mono">GIT-SHORT-SHA</span>.
+  If the essay has changed since, regenerate with:
+  <span class="mono">/essay-explainer SOURCE/PATH.md</span></p>
+</footer>
+
+</main>
+</div>
+<button id="toTop" type="button" aria-label="Back to top">↑</button>
+<script>
+/* Page chrome — initializes itself from the DOM; no per-page wiring needed. */
+(function(){
+  var root=document.documentElement;
+
+  /* theme toggle (persisted) */
+  var btn=document.getElementById('themeBtn');
+  var saved=null; try{saved=localStorage.getItem('explainer-theme');}catch(e){}
+  if(saved) root.setAttribute('data-theme',saved);
+  if(btn) btn.addEventListener('click',function(){
+    var dark=root.getAttribute('data-theme')==='dark' ||
+      (!root.getAttribute('data-theme') && matchMedia('(prefers-color-scheme: dark)').matches);
+    var next=dark?'light':'dark';
+    root.setAttribute('data-theme',next);
+    try{localStorage.setItem('explainer-theme',next);}catch(e){}
+  });
+
+  /* reading progress bar */
+  var prog=document.getElementById('progress');
+  function onScroll(){
+    var h=document.documentElement, max=h.scrollHeight-h.clientHeight;
+    if(prog) prog.style.width=(max>0 ? (h.scrollTop/max*100) : 0)+'%';
+    if(toTop) toTop.classList.toggle('show', h.scrollTop>600);
+  }
+  addEventListener('scroll',onScroll,{passive:true});
+
+  /* back to top */
+  var toTop=document.getElementById('toTop');
+  if(toTop) toTop.addEventListener('click',function(){scrollTo({top:0,behavior:'smooth'});});
+
+  /* scroll-spy TOC */
+  var sections=[].slice.call(document.querySelectorAll('main > section[id]'));
+  var tocLinks={};
+  [].forEach.call(document.querySelectorAll('.toc a[href^="#"]'),function(a){
+    tocLinks[a.getAttribute('href').slice(1)]=a;
+  });
+  if('IntersectionObserver' in window && sections.length){
+    var current=null;
+    var io=new IntersectionObserver(function(entries){
+      entries.forEach(function(en){ if(en.isIntersecting) current=en.target.id; });
+      if(current){
+        for(var id in tocLinks) tocLinks[id].classList.toggle('on', id===current);
+      }
+    },{rootMargin:'-15% 0px -70% 0px'});
+    sections.forEach(function(s){io.observe(s);});
+  }
+
+  /* heading copy-anchor buttons */
+  [].forEach.call(document.querySelectorAll('main h2, main h3'),function(h){
+    var sec=h.closest('section[id]'); var id=h.id||(sec&&sec.id);
+    if(!id) return;
+    var a=document.createElement('button');
+    a.type='button'; a.className='anch'; a.textContent='¶';
+    a.setAttribute('aria-label','Copy link to this section');
+    a.addEventListener('click',function(){
+      var url=location.origin+location.pathname+'#'+id;
+      (navigator.clipboard?navigator.clipboard.writeText(url):Promise.reject())
+        .then(function(){a.classList.add('done'); setTimeout(function(){a.classList.remove('done');},900);})
+        .catch(function(){location.hash=id;});
+    });
+    h.appendChild(a);
+  });
+
+  /* collapsible sections (persisted per page) */
+  var storeKey='explainer-collapsed:'+location.pathname;
+  var collapsed={}; try{collapsed=JSON.parse(localStorage.getItem(storeKey)||'{}');}catch(e){}
+  function saveCollapsed(){try{localStorage.setItem(storeKey,JSON.stringify(collapsed));}catch(e){}}
+  sections.forEach(function(sec){
+    var h2=sec.querySelector('h2'); if(!h2) return;
+    var b=document.createElement('button');
+    b.type='button'; b.className='clps';
+    function paint(){b.textContent=sec.classList.contains('collapsed')?'▸ expand':'▾';}
+    b.setAttribute('aria-label','Collapse or expand this section');
+    b.addEventListener('click',function(){
+      sec.classList.toggle('collapsed');
+      collapsed[sec.id]=sec.classList.contains('collapsed'); saveCollapsed(); paint();
+    });
+    if(collapsed[sec.id]) sec.classList.add('collapsed');
+    paint(); h2.insertBefore(b,h2.firstChild);
+  });
+  addEventListener('beforeprint',function(){
+    [].forEach.call(document.querySelectorAll('section.collapsed'),function(s){s.classList.remove('collapsed');});
+  });
+
+  /* live search: hides non-matching glossary cards, highlights matching code lines */
+  var search=document.getElementById('pageSearch');
+  if(search) search.addEventListener('input',function(){
+    var q=search.value.trim().toLowerCase();
+    [].forEach.call(document.querySelectorAll('.gitem'),function(g){
+      g.classList.toggle('dim', !!q && g.textContent.toLowerCase().indexOf(q)<0);
+    });
+    [].forEach.call(document.querySelectorAll('pre.code .ln > code'),function(c){
+      c.parentElement.classList.toggle('hit', !!q && c.textContent.toLowerCase().indexOf(q)>=0);
+    });
+  });
+
+  /* copy-code buttons */
+  [].forEach.call(document.querySelectorAll('.codewrap'),function(w){
+    var head=w.querySelector('.codehead'); if(!head) return;
+    var b=document.createElement('button');
+    b.type='button'; b.className='copybtn'; b.textContent='Copy';
+    b.addEventListener('click',function(){
+      var lines=[].map.call(w.querySelectorAll('.ln > code'),function(c){return c.textContent;});
+      (navigator.clipboard?navigator.clipboard.writeText(lines.join('\n')):Promise.reject())
+        .then(function(){b.textContent='Copied ✓'; setTimeout(function(){b.textContent='Copy';},900);})
+        .catch(function(){});
+    });
+    head.appendChild(b);
+  });
+
+  /* [ and ] jump between sections */
+  addEventListener('keydown',function(e){
+    if(e.metaKey||e.ctrlKey||e.altKey) return;
+    var t=e.target.tagName;
+    if(t==='INPUT'||t==='TEXTAREA'||t==='SELECT') return;
+    if(e.key!=='['&&e.key!==']') return;
+    var y=scrollY+80, idx=0;
+    for(var i=0;i<sections.length;i++){ if(sections[i].offsetTop<=y) idx=i; }
+    var next=e.key===']'?Math.min(idx+1,sections.length-1):Math.max(idx-1,0);
+    sections[next].scrollIntoView({behavior:'smooth'});
+    e.preventDefault();
+  });
+
+  /* layer chips (diagram overlays) */
+  [].forEach.call(document.querySelectorAll('.diagram'),function(d){
+    var chips=[].slice.call(d.querySelectorAll('.chip[data-layer]'));
+    if(!chips.length) return;
+    function apply(){
+      var on={}; chips.forEach(function(c){ if(c.classList.contains('on')) on[c.getAttribute('data-layer')]=1; });
+      [].forEach.call(d.querySelectorAll('[data-layers]'),function(el){
+        var mine=el.getAttribute('data-layers').split(/\s+/);
+        el.classList.toggle('layer-off', !mine.some(function(m){return on[m];}));
+      });
+    }
+    chips.forEach(function(c){c.addEventListener('click',function(){c.classList.toggle('on'); apply();});});
+    apply();
+  });
+
+  /* zoom & pan on .diagram.zoomable > .zoomview */
+  [].forEach.call(document.querySelectorAll('.diagram.zoomable'),function(d){
+    var view=d.querySelector('.zoomview'); if(!view) return;
+    var scale=1,tx=0,ty=0;
+    function apply(){view.style.transform='translate('+tx+'px,'+ty+'px) scale('+scale+')';}
+    var ctl=document.createElement('div'); ctl.className='zoomctl';
+    [['+',function(){scale=Math.min(3,scale*1.25);apply();}],
+     ['−',function(){scale=Math.max(.4,scale/1.25);apply();}],
+     ['⟲',function(){scale=1;tx=0;ty=0;apply();}]].forEach(function(p){
+      var b=document.createElement('button'); b.type='button'; b.textContent=p[0];
+      b.setAttribute('aria-label','Zoom control'); b.addEventListener('click',p[1]); ctl.appendChild(b);
+    });
+    d.appendChild(ctl);
+    var drag=null;
+    d.addEventListener('pointerdown',function(e){
+      if(scale===1||e.target.closest('.zoomctl,.chip,a,button')) return;
+      drag={x:e.clientX-tx,y:e.clientY-ty}; d.classList.add('dragging'); d.setPointerCapture(e.pointerId);
+    });
+    d.addEventListener('pointermove',function(e){ if(drag){tx=e.clientX-drag.x; ty=e.clientY-drag.y; apply();} });
+    d.addEventListener('pointerup',function(){drag=null; d.classList.remove('dragging');});
+  });
+
+  /* glossary audit (authoring aid): warn on broken term wiring */
+  [].forEach.call(document.querySelectorAll('.term'),function(t){
+    if(!t.getAttribute('data-tip')) console.warn('term missing data-tip:',t.textContent);
+    var href=t.getAttribute('href');
+    if(href&&href.charAt(0)==='#'&&!document.getElementById(href.slice(1)))
+      console.warn('term links to missing glossary id:',href,'('+t.textContent+')');
+  });
+  [].forEach.call(document.querySelectorAll('a[href^="#"]'),function(a){
+    var id=a.getAttribute('href').slice(1);
+    if(id&&!document.getElementById(id)) console.warn('broken in-page anchor:','#'+id);
+  });
+
+  onScroll();
+})();
+</script>
+<script>
+/* Explainer library: argument-outline (AON) tokenizer, renderCode(), initStepper().
+   Tokens: KW = node types + relation verbs · "…" = paraphrase · [tags] · ¶refs ·
+   IDs (T1, C2…) via the capitalized-word rule · // = analyst commentary.
+   API:
+   Explainer.renderCode(preEl, {src, first, notes, links, marks, folds})
+     src   : string (template literal) or array of lines. CHECK the source for
+             backticks, ${, or a literal closing script tag before embedding.
+     first : outline line number of the first embedded line
+     notes : {lineNo: "html"}  — ⓘ marker per line, click toggles a margin note
+     links : {"ID": "#anchor"} — cross-links node IDs in the outline
+     marks : {lineNo: "add"|"del"|"arrange"|"act"|"assert"} — add = analyst-added
+             ([unstated]/[steelman]), del = withdrawn/conceded away;
+             arrange/act/assert = setup/move/payoff of a dialectic passage
+     folds : [[a,b], …] — collapsible line ranges (auto-expand when stepped into)
+   Explainer.initStepper('#container', {src, first, notes, links, marks, folds,
+     scenarios:[{name, steps:[{t,a,b,h}]}, …]})
+     Container needs: .steps, .stepexpl, .codewrap > pre.code, .stepnav .prev/.next/.scen
+     >1 scenario shows the selector (use for preset walkthroughs / failure paths).
+     Steps deep-link as #<containerId>-s<N>; ←/→ drive the stepper nearest the viewport. */
+window.Explainer=(function(){
+  var KW={};
+  ("THESIS CLAIM PREMISE EVIDENCE WARRANT ASSUMPTION DEFINITION EXAMPLE OBJECTION "+
+   "REBUTTAL CONCESSION QUALIFIER IMPLICATION "+
+   "supports attacks answers qualifies assumes defines illustrates implies concedes cites")
+   .split(" ").forEach(function(w){KW[w]=1;});
+
+  function esc(s){return s.replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;");}
+
+  function tokenize(line){
+    var out="",i=0,n=line.length,c,j,w;
+    while(i<n){
+      c=line.charAt(i);
+      if(c==="/"&&line.charAt(i+1)==="/"){ out+='<span class="cm">'+esc(line.slice(i))+"</span>"; break; }
+      if(c==='"'){
+        j=i+1;
+        while(j<n){ if(line.charAt(j)==="\\")j+=2; else if(line.charAt(j)==='"'){j++;break;} else j++; }
+        out+='<span class="st">'+esc(line.slice(i,j))+"</span>"; i=j; continue;
+      }
+      /* no single-quote string rule: apostrophes in prose must not open a "string" */
+      if(c==="["){
+        j=line.indexOf("]",i); j=j<0?n:j+1;
+        out+='<span class="nu">'+esc(line.slice(i,j))+"</span>"; i=j; continue;
+      }
+      if(c==="¶"){
+        j=i+1; while(j<n&&/[0-9.–-]/.test(line.charAt(j)))j++;
+        out+='<span class="cm">'+esc(line.slice(i,j))+"</span>"; i=j; continue;
+      }
+      if(/[A-Za-z_@]/.test(c)){
+        j=i; while(j<n&&/[A-Za-z0-9_@]/.test(line.charAt(j)))j++;
+        w=line.slice(i,j);
+        if(KW[w]) out+='<span class="kw">'+w+"</span>";
+        else if(/^[A-Z]/.test(w)) out+='<span class="ty">'+w+"</span>";
+        else out+=w;
+        i=j; continue;
+      }
+      if(/[0-9]/.test(c)){
+        j=i; while(j<n&&/[0-9a-fA-FxX._]/.test(line.charAt(j)))j++;
+        out+='<span class="nu">'+line.slice(i,j)+"</span>"; i=j; continue;
+      }
+      out+=esc(c); i++;
+    }
+    return out;
+  }
+
+  function linkify(html,links){
+    if(!links) return html;
+    for(var k in links){
+      var re=new RegExp("\\b"+k.replace(/[.*+?^${}()|[\]\\]/g,"\\$&")+"\\b","g");
+      var parts=html.split(/(<[^>]*>)/);
+      for(var i=0;i<parts.length;i++){
+        if(parts[i].charAt(0)==="<") continue;
+        parts[i]=parts[i].replace(re,'<a class="idlink" href="'+links[k]+'">'+k+"</a>");
+      }
+      html=parts.join("");
+    }
+    return html;
+  }
+
+  var MARK={add:"add",del:"del",arrange:"aaa-arrange",act:"aaa-act",assert:"aaa-assert"};
+
+  function renderCode(pre,cfg){
+    var lines=Array.isArray(cfg.src)?cfg.src:cfg.src.split("\n");
+    var first=cfg.first||1, notes=cfg.notes||{}, marks=cfg.marks||{};
+    var lineEls=[], folds=[];
+    pre.textContent="";
+    lines.forEach(function(text,idx){
+      var n=first+idx;
+      var row=document.createElement("div");
+      row.className="ln"+(MARK[marks[n]]?" "+MARK[marks[n]]:"");
+      row.setAttribute("data-l",n);
+      var num=document.createElement("span"); num.className="n"; num.textContent=n;
+      var code=document.createElement("code");
+      code.innerHTML=linkify(tokenize(text),cfg.links)||"&nbsp;";
+      row.appendChild(num); row.appendChild(code);
+      pre.appendChild(row); lineEls.push(row);
+      if(notes[n]){
+        var nb=document.createElement("button");
+        nb.type="button"; nb.className="notebtn"; nb.textContent="ⓘ";
+        nb.setAttribute("aria-expanded","false"); nb.setAttribute("aria-label","Toggle note");
+        row.appendChild(nb);
+        var nr=document.createElement("div"); nr.className="noterow"; nr.hidden=true;
+        nr.innerHTML=notes[n];
+        pre.appendChild(nr);
+        nb.addEventListener("click",function(){
+          nr.hidden=!nr.hidden; nb.setAttribute("aria-expanded",String(!nr.hidden));
+        });
+      }
+    });
+    (cfg.folds||[]).forEach(function(r){
+      var a=r[0],b=r[1];
+      if(a<first||b-first>=lineEls.length) return;
+      var group=lineEls.slice(a-first,b-first+1);
+      var fr=document.createElement("button");
+      fr.type="button"; fr.className="foldrow";
+      var open=false;
+      function paint(){
+        fr.textContent=(open?"▾ collapse":"▸ expand")+" lines "+a+"–"+b+" ("+group.length+" lines)";
+        group.forEach(function(el){el.hidden=!open;});
+      }
+      fr.addEventListener("click",function(){open=!open; paint();});
+      pre.insertBefore(fr,group[0]); paint();
+      folds.push({a:a,b:b,open:function(){if(!open){open=true; paint();}}});
+    });
+    return {lines:lineEls, first:first, folds:folds};
+  }
+
+  var steppers=[];
+
+  function initStepper(sel,cfg){
+    var root=typeof sel==="string"?document.querySelector(sel):sel;
+    if(!root) return null;
+    var stepsBox=root.querySelector(".steps"), expl=root.querySelector(".stepexpl"),
+        wrap=root.querySelector(".codewrap"), pre=root.querySelector("pre.code"),
+        prev=root.querySelector(".prev"), next=root.querySelector(".next"),
+        scen=root.querySelector(".scen");
+    var rc=renderCode(pre,cfg);
+    var scenarios=cfg.scenarios||[{name:"Walkthrough",steps:cfg.steps||[]}];
+    var si=0, cur=0;
+
+    function steps(){return scenarios[si].steps;}
+    function buildSteps(){
+      stepsBox.textContent="";
+      steps().forEach(function(s,idx){
+        var b=document.createElement("button");
+        b.type="button"; b.className="step"; b.setAttribute("role","tab");
+        b.innerHTML='<span class="k">'+(idx+1)+"</span> "+s.t;
+        b.addEventListener("click",function(){go(idx);});
+        stepsBox.appendChild(b);
+      });
+    }
+    function go(idx){
+      var ss=steps(); if(!ss.length) return;
+      cur=(idx+ss.length)%ss.length;
+      var s=ss[cur], btns=stepsBox.children;
+      for(var i=0;i<btns.length;i++){
+        btns[i].classList.toggle("on",i===cur);
+        btns[i].setAttribute("aria-selected",i===cur?"true":"false");
+      }
+      expl.innerHTML=s.h;
+      rc.folds.forEach(function(f){ if(!(s.b<f.a||s.a>f.b)) f.open(); });
+      rc.lines.forEach(function(el){
+        var n=+el.getAttribute("data-l");
+        el.classList.toggle("on",n>=s.a&&n<=s.b);
+      });
+      var target=rc.lines[s.a-rc.first];
+      if(target&&wrap) wrap.scrollTop=Math.max(0,target.offsetTop-wrap.clientHeight/2+40);
+      if(root.id) try{history.replaceState(null,"","#"+root.id+"-s"+(cur+1));}catch(e){}
+    }
+    if(scenarios.length>1&&scen){
+      scenarios.forEach(function(sc,i){
+        var o=document.createElement("option"); o.value=i; o.textContent=sc.name; scen.appendChild(o);
+      });
+      scen.hidden=false;
+      scen.addEventListener("change",function(){si=+scen.value; buildSteps(); go(0);});
+    }
+    if(prev) prev.addEventListener("click",function(){go(cur-1);});
+    if(next) next.addEventListener("click",function(){go(cur+1);});
+    buildSteps();
+    var start=0;
+    if(root.id){
+      var m=location.hash.match(new RegExp("^#"+root.id+"-s(\\d+)$"));
+      if(m) start=Math.min(+m[1]-1,steps().length-1);
+    }
+    go(start);
+    var inst={root:root,go:go,curr:function(){return cur;}};
+    steppers.push(inst);
+    return inst;
+  }
+
+  /* ← / → drive the stepper nearest the viewport center */
+  addEventListener("keydown",function(e){
+    if(e.metaKey||e.ctrlKey||e.altKey||!steppers.length) return;
+    var t=e.target.tagName;
+    if(t==="INPUT"||t==="TEXTAREA"||t==="SELECT") return;
+    if(e.key!=="ArrowLeft"&&e.key!=="ArrowRight") return;
+    var mid=scrollY+innerHeight/2, best=steppers[0], dist=Infinity;
+    steppers.forEach(function(s){
+      var r=s.root.getBoundingClientRect(), c=scrollY+r.top+r.height/2, d=Math.abs(c-mid);
+      if(d<dist){dist=d; best=s;}
+    });
+    best.go(best.curr()+(e.key==="ArrowRight"?1:-1));
+    e.preventDefault();
+  });
+
+  return {renderCode:renderCode, initStepper:initStepper};
+})();
+
+/* ---- Example wiring: replace src/steps with the real argument outline. ---- */
+Explainer.initStepper("#st-main",{
+  first:1,
+  src:'THESIS T1 "Remote work raises knowledge-worker productivity."  ¶1\n' +
+      '  PREMISE P1 "Commuting consumes 50+ minutes a day that WFH returns."  ¶2 [empirical]\n' +
+      '    EVIDENCE E1 cites "Bloom et al., Stanford WFH trial"  ¶3\n' +
+      '    WARRANT W1 "Returned time converts to work or recovery."  [unstated]\n' +
+      '  OBJECTION O1 attacks T1 "Collaboration quality degrades remotely."  ¶5\n' +
+      '    REBUTTAL R1 answers O1 "Async tooling covers most collaboration."  ¶6\n' +
+      '      CONCESSION K1 "Open-ended brainstorming is worse remote."  ¶6  // scope, not surrender',
+  notes:{4:"Unstated warrants are analyst-added — the green + marks them."},
+  links:{T1:"#overview"},
+  marks:{4:"add"},
+  folds:[[5,7]],
+  scenarios:[
+    {name:"Main line",steps:[
+      {t:"The thesis",a:1,b:1,h:"<h4>1 · The thesis</h4><p>Every line below either supports or attacks this one.</p>"},
+      {t:"The empirical case",a:2,b:4,h:"<h4>2 · The empirical case</h4><p>P1 carries the load; W1 is the unstated warrant the analyst made explicit.</p>"}
+    ]},
+    {name:"Dialectic",steps:[
+      {t:"Objection and rebuttal",a:5,b:7,h:"<h4>1 · Objection and rebuttal</h4><p>The essay concedes K1 but holds T1. The fold auto-expands when a step lands inside it.</p>"}
+    ]}
+  ]
+});
+</script>
+</body>
+</html>
