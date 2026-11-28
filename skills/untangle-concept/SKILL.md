@@ -1,6 +1,6 @@
 ---
 name: untangle-concept
-description: Decompose a tangled concept into its overlapping senses and the dimensions that distinguish them. Use when someone is confused because a single word means several different-but-related things (not homonyms like "bat"), when a debate is stuck because participants use the same term differently, when a user asks "what do people actually mean by X?", asks to "untangle" or "disambiguate" a concept, says "people use X to mean different things", or wants to clarify which sense of a concept matters in their context. Also use when user invokes "untangle-concepts", "conceptual variance decomposition", or "explicative regression" by name.
+description: Decompose a tangled concept into its overlapping senses and the dimensions that distinguish them. Use when someone is confused because a single word means several different-but-related things (not homonyms like "bat"), when a debate is stuck because participants use the same term differently, when a user asks "what do people actually mean by X?", asks to "untangle" or "disambiguate" a concept, says "people use X to mean different things", or wants to clarify which sense of a concept matters in their context. Also use when user invokes "untangle-concept", "conceptual variance decomposition", or "explicative regression" by name.
 ---
 
 # Untangle Concepts
@@ -124,9 +124,9 @@ If no specific context was given, offer a general diagnostic:
 [Naive centroid — what people mean when they haven't thought about it]
 
 ### The Senses
-C1: [Concept] as [Sense] — [one sentence]
-C2: [Concept] as [Sense] — [one sentence]
-C3: [Concept] as [Sense] — [one sentence]
+C1: [Concept] as [Sense] — [one sentence]. "[characteristic sentence someone would say]"
+C2: [Concept] as [Sense] — [one sentence]. "[characteristic sentence]"
+C3: [Concept] as [Sense] — [one sentence]. "[characteristic sentence]"
 ...
 
 ### The Dimensions
@@ -149,8 +149,8 @@ For each tangled pair:
 - Untangling dimension: [Dx].
 - Ask: "[diagnostic question]?" If [answer A], [Sense A]. If [answer B], [Sense B].
 
-### For Your Situation (if applicable)
-[application to user's specific context]
+### For Your Situation
+[application to user's specific context; if no context was given, title this section "The Usual Tangle" and give the general diagnostic from Step 5]
 ```
 
 ## Worked Example: Power
@@ -191,9 +191,12 @@ D3: Generative (0=contracts capacity, 1=expands capacity)
   - Untangling dimension: Institutional Dependence.
   - Ask: "Could this person still do this without the title?" If yes, you're talking about effectiveness. If no, authority.
 
-- **Effectiveness and Coercion** tangle less often, but when they do, both can operate outside institutions. "He gets results" can mask whether people follow willingly or out of fear.
+- **Effectiveness and Coercion** tangle less often, but when they do, both can operate outside institutions. "He gets results" can mask whether he leaves the people around him able to do more, or less.
   - Untangling dimension: Generativity.
   - Ask: "Does this expand what's possible, or just compel compliance?" If it expands, effectiveness. If it compels, coercion.
+
+### The Usual Tangle
+When people argue about power, the tangle is usually between Authority and Effectiveness, because they score similarly on Voluntary Compliance but diverge on Institutional Dependence. Clarifying Institutional Dependence usually untangles the disagreement.
 
 ## Failure Modes
 
