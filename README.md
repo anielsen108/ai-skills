@@ -37,16 +37,24 @@ gemini extensions install ./ai-skills/plugins/ari-experimental
 
 **Google Antigravity**
 
-Clone the repository and link `ari` and/or `ari-experimental` into `~/.gemini/config/plugins/` (or install a copy with `agy plugin install`):
+Clone the repository and register `ari` and/or `ari-experimental` in `~/.gemini/config/plugins.json` so Antigravity reads directly from your checkout (or install a copy with `agy plugin install`):
 
-```powershell
-git clone https://github.com/anielsen108/ai-skills
-$repo = (Resolve-Path .\ai-skills).Path
-New-Item -ItemType Junction -Path "$env:USERPROFILE\.gemini\config\plugins\ari" -Target $repo
-New-Item -ItemType Junction -Path "$env:USERPROFILE\.gemini\config\plugins\ari-experimental" -Target "$repo\plugins\ari-experimental"
+```json
+{
+  "entries": [
+    {
+      "path": "/path/to/parent-of-ai-skills",
+      "include_only": ["ai-skills"]
+    },
+    {
+      "path": "/path/to/parent-of-ai-skills/ai-skills/plugins",
+      "include_only": ["ari-experimental"]
+    }
+  ]
+}
 ```
 
-On macOS/Linux, use `ln -s` instead of `New-Item -ItemType Junction`.
+Use forward slashes in paths on Windows (for example `"C:/repos"`), or `~/` for paths under your home directory.
 
 **Grok Build**
 
