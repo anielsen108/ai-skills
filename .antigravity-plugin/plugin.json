@@ -1,0 +1,11 @@
+{
+  "name": "ari",
+  "displayName": "Ari's skills",
+  "version": "1.4.0",
+  "description": "Ari Nielsen's skills: rhetoric and prose review, performance study, concept and developmental-stage analysis, explainer videos, and civic tools.",
+  "author": {
+    "name": "Ari Nielsen",
+    "url": "https://github.com/anielsen108"
+  },
+  "repository": "https://github.com/anielsen108/ai-skills"
+}
