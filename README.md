@@ -47,13 +47,10 @@ Outside Claude Code the `/ari:` and `/ari-experimental:` prefixes do not apply: 
 | --- | --- |
 | `animatic-voice` | Make an animatic-style explainer video with synthetic voiceover from a paper, essay or concept |
 | `deep-critique` | Full critique of a written piece in a file: style, structure and argument, with comments written into the file |
-| `four-registers` | Translate sentences across four linguistic registers (everyday, blunt, informal, formal) |
+| `developmental-analysis` | Annotate personal narratives, interview transcripts, or written reflections with markers from adult developmental frameworks (Kegan, Cook-Greuter,… |
 | `performance-markup` | Mark up monologues, poems, and speeches for performance study with IPA transcription, energy direction, and prosody notation |
 | `quick-critique` | Quick sentence-level critique of pasted writing, returned inline with bracketed comments |
 | `rhetoric-analysis` | Analyze the rhetoric of a passage by marking up text with interstitial **[bold bracket]** annotations identifying classical and modern rhetorical… |
-| `rhetoric-chapter` | Generate PDF chapters about rhetorical devices styled after the Prestwick House handbook (Rhetorical Devices - A Handbook and Activities for… |
-| `rhetoric-tutor` | Interactive rhetoric tutor that teaches rhetorical devices through writing practice |
-| `stage-mapping` | Annotate personal narratives, interview transcripts, or written reflections with markers from adult developmental frameworks (Kegan, Cook-Greuter,… |
 | `untangle-concept` | Decompose a tangled concept into its overlapping senses and the dimensions that distinguish them |
 | `voter-quiz` | Build a personalized, shareable interactive voter quiz for any specific election and location |
 
@@ -97,14 +94,14 @@ This repository was `anielsen108/claude-skills`. It absorbs `anielsen108/claude-
 | `quick-critique` | oxford-literary-review |
 | `rhetoric-analysis` | rhetorical-analysis |
 | `performance-markup` | performance-mark-up |
-| `stage-mapping` | developmental-stage-mapping |
-| `four-registers` | four-register-translation |
-| `rhetoric-chapter` | new-rhetoric-chapter |
+| `developmental-analysis` | stage-mapping, developmental-stage-mapping |
 
 ## Moved
 
 `alignment-briefing` moved from `ari` to `ari-experimental` in version 1.3.0. It is now `/ari-experimental:alignment-briefing` in Claude Code.
 
 ## Removed
+
+`four-registers`, `rhetoric-chapter` and `rhetoric-tutor` left the plugin in version 1.4.0. Their last versions are in the git history at commit `8280857` (version 1.3.0).
 
 `code-explainer`, `diagram-playground`, `engagement-guide`, `essay-explainer` and `voice-practice` left the plugin in version 1.3.0. Their last versions are in the git history at commit `37b1e2c` (version 1.2.0).
