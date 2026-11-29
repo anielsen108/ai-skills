@@ -61,6 +61,7 @@ These are in the plugin `ari-experimental`, under `plugins/ari-experimental/`. I
 | Skill | What it does | Why it is here |
 | --- | --- | --- |
 | `alignment-briefing` | alignment-briefing diagnoses how a passage participates in competitive sensemaking | It has no full worked example yet |
+| `site-ideas` | Inspect the current site or project and generate five grounded, actionable ideas across eight categories (Fixes, Quality-of-Life, Design, Technical, Authoring, Additional Content, New Features, and Wildcard) | Early version; still being tested and refined |
 
 ## Layout
 

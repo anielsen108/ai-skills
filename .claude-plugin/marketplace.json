@@ -16,7 +16,7 @@
     {
       "name": "ari-experimental",
       "source": "./plugins/ari-experimental",
-      "description": "Experimental skills: unfinished work that may change or move. Currently alignment-briefing. Skills are invoked as /ari-experimental:<skill>."
+      "description": "Experimental skills: unfinished work that may change or move. Currently alignment-briefing and site-ideas. Skills are invoked as /ari-experimental:<skill>."
     }
   ]
 }
