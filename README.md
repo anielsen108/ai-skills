@@ -1,6 +1,6 @@
 # ai-skills
 
-Ari Nielsen's agent skills in the open `SKILL.md` format, packaged once and installable in Claude Code, OpenAI Codex, Gemini CLI and Grok Build. The marketplace is `ai-skills`. It holds two plugins: `ari`, the finished skills, and `ari-experimental`, skills that are unfinished and may change or move.
+Ari Nielsen's agent skills in the open `SKILL.md` format, packaged once and installable in Claude Code, OpenAI Codex, Gemini CLI, Google Antigravity and Grok Build. The marketplace is `ai-skills`. It holds two plugins: `ari`, the finished skills, and `ari-experimental`, skills that are unfinished and may change or move.
 
 ## Install
 
@@ -35,6 +35,19 @@ git clone https://github.com/anielsen108/ai-skills
 gemini extensions install ./ai-skills/plugins/ari-experimental
 ```
 
+**Google Antigravity**
+
+Clone the repository and link `ari` and/or `ari-experimental` into `~/.gemini/config/plugins/` (or install a copy with `agy plugin install`):
+
+```powershell
+git clone https://github.com/anielsen108/ai-skills
+$repo = (Resolve-Path .\ai-skills).Path
+New-Item -ItemType Junction -Path "$env:USERPROFILE\.gemini\config\plugins\ari" -Target $repo
+New-Item -ItemType Junction -Path "$env:USERPROFILE\.gemini\config\plugins\ari-experimental" -Target "$repo\plugins\ari-experimental"
+```
+
+On macOS/Linux, use `ln -s` instead of `New-Item -ItemType Junction`.
+
 **Grok Build**
 
 Grok Build reads this repository's `.grok-plugin/marketplace.json`, and also reads Claude Code plugins directly. Add the repository as a marketplace from `/plugin`, then install `ari`, `ari-experimental` or both.
@@ -67,6 +80,7 @@ These are in the plugin `ari-experimental`, under `plugins/ari-experimental/`. I
 
 ```
 skills/<skill>/SKILL.md             one folder per skill; folder name = skill name
+.antigravity-plugin/plugin.json     plugin "ari" for Google Antigravity
 .claude-plugin/plugin.json          plugin "ari" for Claude Code (also read by Grok Build)
 .claude-plugin/marketplace.json     Claude Code marketplace
 .codex-plugin/plugin.json           plugin "ari" for Codex
@@ -76,6 +90,7 @@ gemini-extension.json               Gemini CLI extension
 
 plugins/ari-experimental/           plugin "ari-experimental", laid out the same way:
   skills/<skill>/SKILL.md
+  .antigravity-plugin/plugin.json
   .claude-plugin/plugin.json
   .codex-plugin/plugin.json
   gemini-extension.json
@@ -83,7 +98,7 @@ plugins/ari-experimental/           plugin "ari-experimental", laid out the same
 
 The three marketplace files at the root list both plugins. `ari` is the repository root; `ari-experimental` is its own folder, so neither plugin loads the other's skills.
 
-To add a skill, create `skills/<name>/SKILL.md` with `name: <name>` and a `description` in its frontmatter, then bump `version` in `.claude-plugin/plugin.json`, `.codex-plugin/plugin.json` and `gemini-extension.json`. An experimental skill goes in `plugins/ari-experimental/skills/<name>/` instead, with the same three files bumped under `plugins/ari-experimental/`. To graduate a skill, `git mv` its folder to `skills/` and bump both plugins.
+To add a skill, create `skills/<name>/SKILL.md` with `name: <name>` and a `description` in its frontmatter, then bump `version` in `.antigravity-plugin/plugin.json`, `.claude-plugin/plugin.json`, `.codex-plugin/plugin.json` and `gemini-extension.json`. An experimental skill goes in `plugins/ari-experimental/skills/<name>/` instead, with the same four files bumped under `plugins/ari-experimental/`. To graduate a skill, `git mv` its folder to `skills/` and bump both plugins.
 
 ## Former names
 
