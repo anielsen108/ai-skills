@@ -1,9 +1,9 @@
 ---
-name: stage-mapping
+name: developmental-analysis
 description: Annotate personal narratives, interview transcripts, or written reflections with markers from adult developmental frameworks (Kegan, Cook-Greuter, Loevinger, Torbert). Use when asked to analyze developmental stage, identify meaning-making structures, map subject-object relations, analyze ego development, identify action logics, or annotate text for stage-characteristic language patterns. Also use when user pastes a personal narrative or reflection and asks for developmental analysis.
 ---
 
-# Developmental Stage Mapping
+# Developmental Analysis
 
 Analyze text by inserting **[bold bracket]** annotations identifying developmental markers inline, followed by a synthesis and glossary.
 
