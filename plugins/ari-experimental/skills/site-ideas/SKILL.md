@@ -1,20 +1,23 @@
 ---
 name: site-ideas
-description: Inspects the current site or project and generates five grounded, actionable ideas across eight categories (Fixes, Quality-of-Life, Design, Technical, Authoring, Additional Content, New Features, and Wildcard). Use when invoking /site-ideas or brainstorming categorized site improvements.
+description: Inspects the current site or project and generates five grounded, actionable ideas across eleven categories (Fixes, Simplification & Subtraction, Quality-of-Life, Design, Editorial & Copy, Technical, Reach & Discovery, Authoring, Additional Content, New Features, and Wildcard). Use when invoking /site-ideas or brainstorming categorized site improvements.
 ---
 
 # Site Ideas
 
-Generate **5 specific, grounded ideas** for this site in each of the following **8 categories** (40 ideas total), in this exact order and with these bracketed shortcut keys (`FQDTACNW`):
+Generate **5 specific, grounded ideas** for this site in each of the following **11 categories** (55 ideas total), in this exact order and with these exact bracketed shortcut keys (`FSQDETRACNW`):
 
-1. **[F]ixes**
-2. **[Q]uality-of-Life Improvements**
-3. **[D]esign & Visual Polish**
-4. **[T]echnical Improvements**
-5. **[A]uthoring & Maintainer Experience**
-6. **Additional [C]ontent**
-7. **[N]ew Features**
-8. **[W]ildcard Ideas**
+1. `[F]ixes`
+2. `[S]implification & Subtraction`
+3. `[Q]uality-of-Life Improvements`
+4. `[D]esign & Visual Polish`
+5. `[E]ditorial & Copy`
+6. `[T]echnical Improvements`
+7. `[R]each, Sharing & Discovery`
+8. `[A]uthoring & Maintainer Experience`
+9. `Additional [C]ontent`
+10. `[N]ew Features`
+11. `[W]ildcard Ideas`
 
 ## Instructions
 
@@ -30,38 +33,81 @@ Generate **5 specific, grounded ideas** for this site in each of the following *
 
 ## Category Definitions
 
-- **[F]ixes**: Actual bugs, broken or fragile flows, visual/responsive glitches, accessibility defects, dead links, stale copy, or unhandled edge cases.
+- **[F]ixes**: Actual bugs, broken or fragile flows, visual/responsive glitches, accessibility defects, dead links, factual errors, or unhandled edge cases.
+- **[S]implification & Subtraction**: Clutter to remove, redundant pages/sections/nav links to merge, over-engineered components or flows to flatten, bloated dependencies to drop, and unnecessary noise to cut.
 - **[Q]uality-of-Life Improvements**: Visitor-facing UX polish, navigation clarity, keyboard/mobile ergonomics, loading/empty/error states, and search or filtering ergonomics.
 - **[D]esign & Visual Polish**: Typography, spacing, visual hierarchy, color/contrast, motion, imagery, layout craft, and overall aesthetic cohesion.
-- **[T]echnical Improvements**: Performance, Core Web Vitals, SEO/structured data, security, build/deploy setup, code architecture, maintainability, or automated checks.
+- **[E]ditorial & Copy**: Sharpening *existing* text rather than adding new pages—stronger headlines, hooks, CTAs, button/nav labels, microcopy, scannability, information scent, and voice consistency across pages.
+- **[T]echnical Improvements**: Performance, Core Web Vitals, security, build/deploy setup, code architecture, maintainability, or automated checks.
+- **[R]each, Sharing & Discovery**: How the site is found and shared beyond its own pages—SEO metadata and structured data, Open Graph/social preview cards, shareable deep links/anchors, RSS/Atom/JSON feeds, syndication hooks, and referral entry points.
 - **[A]uthoring & Maintainer Experience**: Workflow upgrades for updating and operating the site—content authoring pipelines, templates, frontmatter/CMS ergonomics, previewing, automation, or maintainer docs.
-- **Additional [C]ontent**: New pages, sections, guides, examples, FAQs, visuals, or supporting copy that increase the site's usefulness and depth.
+- **Additional [C]ontent**: Net-new pages, sections, guides, examples, FAQs, visuals, or supporting copy that increase the site's usefulness and depth.
 - **[N]ew Features**: Net-new capabilities, interactive tools, or integrations that meaningfully expand what visitors can do on the site.
 - **[W]ildcard Ideas**: Bold, unconventional, or surprising bets that could make the site genuinely memorable, even if they are higher-effort or off the beaten path.
 
-## Output Format
+## Output Format (Strict)
 
-Use the exact bracketed headings in order (`## [F]ixes`, `## [Q]uality-of-Life Improvements`, `## [D]esign & Visual Polish`, `## [T]echnical Improvements`, `## [A]uthoring & Maintainer Experience`, `## Additional [C]ontent`, `## [N]ew Features`, `## [W]ildcard Ideas`), numbering **`1.`–`5.`** freshly inside each category. For each item, include:
+Follow this exact structure verbatim—including the square brackets in every heading and the selection instructions footer at the end:
 
-- **Bold short title**
-- **1–2 concise sentences** explaining the concrete recommendation and why it helps *this* site (referencing relevant pages, routes, or files where helpful)
-- **Impact & Effort tag** on the same or next line, e.g. `Impact: High · Effort: Low`
+```markdown
+## [F]ixes
+1. **Short title** — 1–2 concise sentences grounded in specific files, pages, or flows.
+   *Impact: High · Effort: Low*
+... (1–5)
 
-At the end of the response, include a one-line prompt reminding the user they can pick whole categories or numbered items with shorthand (e.g., `Do FQD(1,3)C(4)N(2,4)` or `N:1,3,4`).
+## [S]implification & Subtraction
+1. ... (1–5)
+
+## [Q]uality-of-Life Improvements
+1. ... (1–5)
+
+## [D]esign & Visual Polish
+1. ... (1–5)
+
+## [E]ditorial & Copy
+1. ... (1–5)
+
+## [T]echnical Improvements
+1. ... (1–5)
+
+## [R]each, Sharing & Discovery
+1. ... (1–5)
+
+## [A]uthoring & Maintainer Experience
+1. ... (1–5)
+
+## Additional [C]ontent
+1. ... (1–5)
+
+## [N]ew Features
+1. ... (1–5)
+
+## [W]ildcard Ideas
+1. ... (1–5)
+
+---
+**Pick items to act on** using the bracketed letters (`F S Q D E T R A C N W`, bare letter = all 5 in that category) and item numbers or inclusive ranges with `-` or `..` (syntax is flexible—e.g., `Do FSD(1,3)E(4)N(2..4)`, `Do R:1-3,5`, or `Plan F, S 1..2, W3`).
+```
+
+### Mandatory Checks Before Responding
+
+- **Always keep the square brackets in all 11 headings**: Write `## [F]ixes`, `## [S]implification & Subtraction`, `## [Q]uality-of-Life Improvements`, `## [D]esign & Visual Polish`, `## [E]ditorial & Copy`, `## [T]echnical Improvements`, `## [R]each, Sharing & Discovery`, `## [A]uthoring & Maintainer Experience`, `## Additional [C]ontent`, `## [N]ew Features`, and `## [W]ildcard Ideas`. Never drop the `[...]` brackets (e.g., never write `## New Features` or `## Additional Content`).
+- **Fresh `1.`–`5.` numbering** inside each category, with a **bold short title**, **1–2 concise sentences**, and an **Impact & Effort** tag on every item.
+- **Always include the selection instructions footer** at the very end of the response—never omit it or replace it with a generic closing line.
 
 ## Follow-Up Shorthand Selection
 
-The user may reply using compact category keys (`F`, `Q`, `D`, `T`, `A`, `C`, `N`, `W`, case-insensitive) to select items from the most recent `/site-ideas` output:
+The user may reply with compact category keys (`F`, `S`, `Q`, `D`, `E`, `T`, `R`, `A`, `C`, `N`, `W`, case-insensitive) to select items from the most recent `/site-ideas` output. **Be lenient with syntax—focus on the user's clear intent rather than requiring strict punctuation.**
 
-- **Bare letter** (not followed by item numbers) = **all 5 items** in that category (e.g., `F` = all of Fixes; `FQ` = all of Fixes and Quality-of-Life).
-- **Parentheses syntax**: `<KEY>(<nums>)`, e.g., `D(1,3)`, `C(4)`, `N(2,4)` (also accept ranges like `N(1-3)`).
-- **Colon syntax**: `<KEY>:<nums>`, e.g., `N:1,3,4`.
-- **Chained expressions**: Parse contiguous or space/comma-separated combinations left-to-right, where each letter either takes the immediately following `(...)` / `:<nums>` selector or selects the whole category if followed directly by another letter or the end of the expression.
-  - Example: `Do FQD(1,3)C(4)N(2,4)` resolves to:
+- **Bare letter** (no numbers immediately following it) = **all 5 items** in that category (e.g., `F` = Fixes 1–5; `FS` or `F, S` = all of Fixes and Simplification & Subtraction).
+- **Specific items**: Accept any natural grouping after a letter—parentheses (`D(1,3)`), colons (`R:1,3,4`), spaces (`E 1 3`), bare adjacency (`W3`, `C4`), or commas/semicolons.
+- **Inclusive ranges**: Explicitly support both **hyphen** (`-`, e.g. `1-3`) and **double-dot** (`..`, e.g. `1..3`) everywhere item numbers can appear (and accept en-dash `–` if autocorrected). Examples: `N(1-3)`, `N(2..4)`, `D:1..3,5`, `R 2-4`, `W1..3`.
+- **Chained / mixed expressions**: Parse contiguous or space/comma-separated combinations left-to-right, where each category letter takes any immediately following numbers/ranges or selects all 5 items if followed by another letter or the end of the expression.
+  - Example: `Do FSD(1,3)E(4)N(2..4)` resolves to:
     - All of **[F]ixes** (`1–5`)
-    - All of **[Q]uality-of-Life Improvements** (`1–5`)
+    - All of **[S]implification & Subtraction** (`1–5`)
     - **[D]esign & Visual Polish**: `1`, `3`
-    - **Additional [C]ontent**: `4`
-    - **[N]ew Features**: `2`, `4`
+    - **[E]ditorial & Copy**: `4`
+    - **[N]ew Features**: `2`, `3`, `4`
 
-When the user replies with a shorthand selection, briefly list the resolved item titles so it's clear what was matched, then carry out their requested action (e.g., implement for `Do ...`, or plan/discuss if they ask to `Plan ...` or `Explain ...`).
+When the user replies with a shorthand selection, briefly list the resolved item titles so it's clear what was matched, then carry out their requested action (e.g., implement for `Do ...`, or plan/discuss if they ask to `Plan ...` or `Explain ...`). Only ask a clarifying question if a selection is genuinely ambiguous.
